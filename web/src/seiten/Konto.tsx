@@ -122,6 +122,121 @@ function Codes({ codes, onFertig }: { codes: string[]; onFertig: () => void }) {
   );
 }
 
+type ApiZugang = {
+  id: number; name: string; anfang: string; finanzen: boolean; haushalt: string; dieser_haushalt: boolean;
+  erstellt_am: string; zuletzt_am: string | null; zuletzt_ip: string | null;
+};
+
+const zeitpunkt = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : null);
+
+/** Lese-Zugänge für Fremd-Apps (z. B. ein Fahrtenbuch): anlegen, einmal anzeigen (mit QR-Code), widerrufen */
+function ApiZugaenge() {
+  const darfFinanzen = useSitzung().darf("finanzen_sehen");
+  const { daten, neuLaden } = useDaten<ApiZugang[]>("/api/api-tokens");
+  const [neu, setNeu] = useState({ name: "", finanzen: false });
+  const [angelegt, setAngelegt] = useState<{ token: string; url: string; qr: string } | null>(null);
+  const [fehler, setFehler] = useState<string | null>(null);
+  const [arbeitet, setArbeitet] = useState(false);
+
+  const anlegen = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFehler(null);
+    setArbeitet(true);
+    try {
+      setAngelegt(await api.post<{ token: string; url: string; qr: string }>("/api/api-tokens", neu));
+      setNeu({ name: "", finanzen: false });
+      neuLaden();
+    } catch (x) {
+      setFehler((x as Error).message);
+    } finally {
+      setArbeitet(false);
+    }
+  };
+  const widerrufen = async (z: ApiZugang) => {
+    if (!window.confirm(t("Zugang „{name}“ widerrufen? Die App kann danach nichts mehr abrufen.", { name: z.name }))) return;
+    setFehler(null);
+    try {
+      await api.delete(`/api/api-tokens/${z.id}`);
+      neuLaden();
+    } catch (x) {
+      setFehler((x as Error).message);
+    }
+  };
+
+  return (
+    <section className="karte space-y-3 p-5 lg:col-span-2">
+      <div>
+        <h2 className="font-semibold">{t("Apps verbinden")}</h2>
+        <p className="mt-1 text-sm text-text-2">
+          {t("Ein Zugang erlaubt einer anderen App (z. B. einem Fahrtenbuch), Daten dieses Haushalts zu lesen – nie zu ändern. Er gilt, bis du ihn widerrufst.")}
+        </p>
+      </div>
+      {fehler && <Hinweis art="fehler">{fehler}</Hinweis>}
+
+      {angelegt && (
+        <div className="space-y-3 rounded-xl border border-akzent/40 bg-akzent-hell/40 p-4">
+          <p className="text-sm font-medium">{t("Zugang angelegt – scanne den QR-Code in der App. Der Zugang wird nur jetzt angezeigt.")}</p>
+          <div className="flex flex-wrap items-start gap-4">
+            <img src={angelegt.qr} alt={t("QR-Code für die App")} className="size-48 rounded-lg bg-white p-1" />
+            <div className="min-w-0 flex-1 space-y-2 text-xs text-text-2">
+              <div>{t("Ohne QR-Code: Adresse und Zugang von Hand in die App kopieren")}</div>
+              <div className="select-all break-all rounded-lg bg-flaeche p-2 font-mono text-text">{angelegt.url}</div>
+              <div className="select-all break-all rounded-lg bg-flaeche p-2 font-mono text-text">{angelegt.token}</div>
+              <div className="flex flex-wrap gap-2">
+                <KopierKnopf text={angelegt.url} beschriftung={t("Adresse kopieren")} />
+                <KopierKnopf text={angelegt.token} beschriftung={t("Zugang kopieren")} />
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end">
+            <button className="knopf-haupt" onClick={() => setAngelegt(null)}>{t("Fertig")}</button>
+          </div>
+        </div>
+      )}
+
+      {daten && daten.length > 0 && (
+        <div className="divide-y divide-rand rounded-xl border border-rand">
+          {daten.map((z) => (
+            <div key={z.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="font-medium">
+                  {z.name}
+                  {z.finanzen && <span className="ml-2 rounded-full bg-akzent-hell px-2 py-0.5 text-[11px] text-akzent">{t("mit Finanzdaten")}</span>}
+                  {!z.dieser_haushalt && <span className="ml-2 text-xs font-normal text-text-3">· {z.haushalt}</span>}
+                </div>
+                <div className="text-xs text-text-3">
+                  <span className="font-mono">{z.anfang}…</span> · {t("angelegt {datum}", { datum: zeitpunkt(z.erstellt_am) ?? "" })} ·{" "}
+                  {z.zuletzt_am ? t("zuletzt benutzt {datum}", { datum: zeitpunkt(z.zuletzt_am) ?? "" }) : t("noch nicht benutzt")}
+                </div>
+              </div>
+              <button className="knopf-leise text-xs" onClick={() => void widerrufen(z)}>{t("Widerrufen")}</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <form className="flex flex-wrap items-center gap-3" onSubmit={anlegen}>
+        <input
+          className="eingabe w-full sm:w-64"
+          placeholder={t("Name, z. B. „Fahrtenbuch Pixel“")}
+          maxLength={60}
+          value={neu.name}
+          onChange={(e) => setNeu({ ...neu, name: e.target.value })}
+        />
+        {darfFinanzen && (
+          <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <input type="checkbox" checked={neu.finanzen} onChange={(e) => setNeu({ ...neu, finanzen: e.target.checked })} />
+            {t("Auch Finanzdaten aus Actual lesen")}
+          </label>
+        )}
+        <button className="knopf-zweit" disabled={!neu.name.trim() || arbeitet}>
+          <Symbol name="plus" className="size-4" /> {t("Zugang anlegen")}
+        </button>
+      </form>
+    </section>
+  );
+}
+
 export function Konto() {
   const { status, neuLaden: statusNeu, abmelden } = useSitzung();
   const { daten, fehler, neuLaden } = useDaten<KontoDaten>("/api/konto");
@@ -207,7 +322,7 @@ export function Konto() {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="karte space-y-3 p-5">
           <h2 className="font-semibold">{t("Profil")}</h2>
           <form
@@ -332,6 +447,8 @@ export function Konto() {
 
         {!status.zweiFaktorEinrichten && !status.passwortAendern && <BenachrichtigungEinstellungen />}
         {!status.zweiFaktorEinrichten && !status.passwortAendern && <DarstellungWahl />}
+
+        {!status.zweiFaktorEinrichten && !status.passwortAendern && status.rechte?.bons_sehen && <ApiZugaenge />}
 
         <section className="karte space-y-3 p-5 lg:col-span-2">
           <h2 className="font-semibold">{t("Angemeldete Geräte")}</h2>

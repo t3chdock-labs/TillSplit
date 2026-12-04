@@ -210,6 +210,23 @@ grant usage on schema public to grafana;
 grant select on v_positionen, bons, positionen, gruppen, haendler to grafana;
 ```
 
+## API for other apps
+
+Other apps (e.g. a mileage log) can **read** a household's data, never change it. Create an access under *My account → Connect apps*: enter a name, optionally "Also read financial data from Actual", then scan the QR code in the app (contains `{"typ":"tillsplit-api","url":…,"token":…}`) or copy address and access. The access is shown only once; only its hash is stored. It works for you and the current household, with at most your permissions, until you revoke it; "last used" is shown in the list, creating, revoking and access are written to the audit log.
+
+Authentication only via the header `Authorization: Bearer ts_…` (no cookies), `GET` only, at most 120 requests per minute and access.
+
+| Route | Permission | Content |
+|---|---|---|
+| `GET /api/v1/info` | view receipts | `{version, haushalt, benutzer, rechte: ["bons_sehen", "finanzen_sehen"?], actual}` |
+| `GET /api/v1/kraftstoff?seit=YYYY-MM-DD[&bis=…]` | view receipts | Fuel items (subgroup "Tanken"/"Fuel" or fuel in the name, quantity in litres), by date and time: `{bon_id, position_id, datum, uhrzeit, haendler, filiale, name, kraftstoff, liter, betrag_cent, preis_pro_liter, status}` – `kraftstoff`: diesel, super, e10, lpg or null |
+| `GET /api/v1/actual/kategorien` | financial data | Expense categories of all booking budgets, without hidden ones: `{id, name, gruppe, budget_id, budget}` |
+| `GET /api/v1/actual/buchungen?kategorien=<id>,<id>&seit=…[&bis=…]` | financial data | Transactions of these categories (at most 400 days): `{id, datum, betrag_cent, empfaenger, notiz, kategorie_id, kategorie, konto, budget_id, bon_id, bon_ids}` – split transactions as single parts, without transfers; negative = expense; `bon_id`: TillSplit receipt the transaction comes from |
+
+```bash
+curl -H "Authorization: Bearer ts_…" "https://tillsplit.example.com/api/v1/kraftstoff?seit=2026-11-01"
+```
+
 ## Claude costs
 
 Approximate cost per receipt:

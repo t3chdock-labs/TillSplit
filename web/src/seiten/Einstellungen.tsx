@@ -632,7 +632,7 @@ function Verbindungen() {
   const mehrereBudgets = new Set(konten?.map((k) => k.budget)).size > 1;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {admin && <section className="karte space-y-4 p-5">
         <h2 className="font-semibold">{t("Texterkennung")}</h2>
         <label className="block text-xs text-text-2">
@@ -1191,7 +1191,7 @@ function FinanzEinstellungen() {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <section className="karte space-y-3 p-5">
         <div>
           <h2 className="font-semibold">{t("Budgets")}</h2>

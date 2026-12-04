@@ -11,6 +11,14 @@ Docker-Images: `t3chdocklabs/tillsplit:<version>` und `ghcr.io/t3chdock-labs/til
 - **Konto „Ohne Actual (nur TillSplit)“:** in der Kontoauswahl beim Hochladen, beim Bon und unter *Karten → Konten*.
   Solche Bons (z. B. Einkäufe einer anderen Person ohne eigenes Actual) werden ausgewertet, aber nie in Actual gebucht.
   Einer Karte zugeordnet, gilt das automatisch für alle Bons mit dieser Karte.
+- **API für Fremd-Apps** (z. B. ein Fahrtenbuch), nur lesend: Zugänge unter *Mein Konto → Apps verbinden* anlegen
+  (mit QR-Code für die App), widerrufen und „zuletzt benutzt“ sehen. Routen `/api/v1/info`, `/api/v1/kraftstoff`
+  (Tankpositionen mit Litern und Preis je Liter) und – mit „Finanzdaten aus Actual lesen“ – `/api/v1/actual/kategorien`
+  und `/api/v1/actual/buchungen`. Anmeldung nur per `Authorization: Bearer`, siehe README.
+
+### Behoben
+- **Mein Konto, Einstellungen, Statistik:** Auf dem Handy war die Seite breiter als der Bildschirm und rechts abgeschnitten
+  (die Benachrichtigungstabelle zog die Spalte auf 420 px).
 
 ## [0.1.6] – 2026-11-28
 

@@ -922,5 +922,21 @@
   "Empfänger der Abbuchung (Suchwörter, durch Komma getrennt)": "Payee of the debit (search words, separated by commas)",
   "Leer lassen sucht nach Openbank und Zinia. Trag hier ein, was in deinem Kontoauszug bei der Kartenabbuchung steht – nicht nur „Amazon“, das passt auch auf normale Amazon-Lastschriften. Wichtig: Die Karte muss den vollen Betrag abbuchen – bei Teilzahlung passt die Summe nie.": "Leave empty to search for Openbank and Zinia. Enter what your bank statement shows for the card debit – not just \"Amazon\", which also matches ordinary Amazon direct debits. Important: the card must debit the full amount – with partial payment the total never matches.",
   "Ohne Actual (nur TillSplit)": "Without Actual (TillSplit only)",
-  "Ohne Actual – dieser Bon wird nur in TillSplit erfasst und nicht in Actual gebucht.": "Without Actual – this receipt is only recorded in TillSplit and not booked in Actual."
+  "Ohne Actual – dieser Bon wird nur in TillSplit erfasst und nicht in Actual gebucht.": "Without Actual – this receipt is only recorded in TillSplit and not booked in Actual.",
+  "Zugang „{name}“ widerrufen? Die App kann danach nichts mehr abrufen.": "Revoke access \"{name}\"? The app will no longer be able to fetch anything.",
+  "Apps verbinden": "Connect apps",
+  "Ein Zugang erlaubt einer anderen App (z. B. einem Fahrtenbuch), Daten dieses Haushalts zu lesen – nie zu ändern. Er gilt, bis du ihn widerrufst.": "An access lets another app (e.g. a mileage log) read data of this household – never change it. It is valid until you revoke it.",
+  "Zugang angelegt – scanne den QR-Code in der App. Der Zugang wird nur jetzt angezeigt.": "Access created – scan the QR code in the app. The access is only shown now.",
+  "QR-Code für die App": "QR code for the app",
+  "Ohne QR-Code: Adresse und Zugang von Hand in die App kopieren": "Without QR code: copy address and access into the app by hand",
+  "Adresse kopieren": "Copy address",
+  "Zugang kopieren": "Copy access",
+  "mit Finanzdaten": "with financial data",
+  "angelegt {datum}": "created {datum}",
+  "zuletzt benutzt {datum}": "last used {datum}",
+  "noch nicht benutzt": "not used yet",
+  "Widerrufen": "Revoke",
+  "Name, z. B. „Fahrtenbuch Pixel“": "Name, e.g. \"Mileage log Pixel\"",
+  "Auch Finanzdaten aus Actual lesen": "Also read financial data from Actual",
+  "Zugang anlegen": "Create access"
 }

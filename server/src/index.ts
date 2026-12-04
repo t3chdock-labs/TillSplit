@@ -20,6 +20,8 @@ import { finanzRouten } from "./routen/finanzen.js";
 import { stammdatenRouten } from "./routen/stammdaten.js";
 import { statistikRouten } from "./routen/statistik.js";
 import { benachrichtigungRouten } from "./routen/benachrichtigungen.js";
+import { apiTokenRouten } from "./apiTokens.js";
+import { v1Routen } from "./routen/v1.js";
 import { benachrichtigungenPlanen } from "./benachrichtigungen.js";
 import { waehrungMitKurs } from "./ki/index.js";
 import { kurseAktualisieren } from "./kurse.js";
@@ -124,6 +126,9 @@ await app.register(adminRouten);
 await app.register(einrichtungRouten);
 await app.register(statistikRouten);
 await app.register(benachrichtigungRouten);
+// API für Fremd-Apps (nur Bearer-Token, nur lesend) und die Verwaltung der Tokens
+await app.register(apiTokenRouten);
+await app.register(v1Routen);
 
 // --- Oberfläche (gebaute PWA) ---
 if (fs.existsSync(config.webVerzeichnis)) {
