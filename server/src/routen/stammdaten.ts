@@ -1,5 +1,6 @@
 import type { FastifyInstance } from "fastify";
 import { actualEinstellung, actualKategorien, alleAbgleichen, actualKonten, actualStatus, budgetNamen, buchungsBudgets, neuAufteilen, type ActualEinstellung } from "../actual.js";
+import { claudeSchluesselEntfernen, claudeSchluesselPruefen, claudeSchluesselSpeichern, claudeSchluesselStand } from "../ki/schluessel.js";
 import { regelLernen } from "../regeln.js";
 import { sorteSaeubern } from "../verarbeitung.js";
 import { httpFehler, nurAdmin, protokollieren, zugriff } from "../auth.js";
@@ -282,6 +283,7 @@ export async function stammdatenRouten(app: FastifyInstance) {
       // Vorschau der Kurse, damit beim Umstellen der Währung gleich umgerechnet angezeigt werden kann
       kurse: Object.fromEntries(await Promise.all(WAEHRUNGEN.map(async (w) => [w, await kursJeDollar(w)] as const))),
       claudeSchluessel: Boolean(process.env.ANTHROPIC_API_KEY),
+      claudeSchluesselStand: req.nutzer?.admin ? claudeSchluesselStand() : null,
       // Sprache der Installation: Artikelnamen und neue Sorten der KI, Meldungen aus der Hintergrundarbeit
       sprache: standardSprache(),
       sprachen: SPRACHEN.map((code) => ({ code, name: SPRACH_NAMEN[code] })),
@@ -401,6 +403,32 @@ export async function stammdatenRouten(app: FastifyInstance) {
       return { ok: true };
     },
   );
+
+  // Claude-API-Schlüssel in der Oberfläche hinterlegen, prüfen, entfernen (nur Admins)
+  app.put<{ Body: { schluessel?: string } }>("/api/admin/claude-schluessel", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req) => {
+    nurAdmin(req);
+    const schluessel = String(req.body?.schluessel ?? "").trim();
+    if (!/^sk-ant-[A-Za-z0-9_-]{20,300}$/.test(schluessel)) throw httpFehler(400, "Das sieht nicht nach einem Claude-API-Schlüssel aus (beginnt mit sk-ant-)");
+    const pruefung = await claudeSchluesselPruefen(schluessel);
+    if (!pruefung.ok) throw httpFehler(400, pruefung.text ?? "Schlüssel ungültig");
+    await claudeSchluesselSpeichern(schluessel);
+    await protokollieren(req, "claude_schluessel_geaendert", { ende: schluessel.slice(-4) });
+    return claudeSchluesselStand();
+  });
+  app.post("/api/admin/claude-schluessel/pruefen", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (req) => {
+    nurAdmin(req);
+    const aktiv = process.env.ANTHROPIC_API_KEY;
+    if (!aktiv) throw httpFehler(400, "Kein Claude-API-Schlüssel hinterlegt");
+    const pruefung = await claudeSchluesselPruefen(aktiv);
+    if (!pruefung.ok) throw httpFehler(400, pruefung.text ?? "Schlüssel ungültig");
+    return { ok: true };
+  });
+  app.delete("/api/admin/claude-schluessel", async (req) => {
+    nurAdmin(req);
+    await claudeSchluesselEntfernen();
+    await protokollieren(req, "claude_schluessel_entfernt");
+    return claudeSchluesselStand();
+  });
 
   app.get("/api/ki/ollama-modelle", async (req, antwort) => {
     nurAdmin(req);

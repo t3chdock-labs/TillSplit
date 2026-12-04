@@ -248,7 +248,7 @@ Jede Variable lässt sich direkt oder als `NAME_FILE` setzen (Pfad zu einer Date
 | `DATABASE_URL`, `DATABASE_PASSWORD` | Verbindung zu Postgres |
 | `PUBLIC_URL` | öffentliche Adresse (Passkeys, HSTS) |
 | `TILLSPLIT_KEY` | Schlüssel für gespeicherte Zugangsdaten und verschlüsselte Bons – mitsichern |
-| `ANTHROPIC_API_KEY` | Claude-API-Schlüssel (nur mit Claude) |
+| `ANTHROPIC_API_KEY` | Claude-API-Schlüssel (nur mit Claude). Einfacher: unter *Einstellungen → Actual → Texterkennung → Claude-API-Schlüssel* hinterlegen oder wechseln – wird geprüft, verschlüsselt gespeichert und hat Vorrang vor dem Secret |
 | `BACKUP_PASSWORD`, `BACKUP_DIR` | Verschlüsselung und Ablage der Backups |
 | `REQUIRE_2FA` | `true` = alle müssen einen zweiten Faktor einrichten |
 | `TRUST_PROXY` | Netze des Reverse Proxys (echte Client-IP) |

@@ -250,7 +250,7 @@ Every variable can be set directly or as `NAME_FILE` (path to a file, e.g. a Doc
 | `DATABASE_URL`, `DATABASE_PASSWORD` | Postgres connection |
 | `PUBLIC_URL` | public address (passkeys, HSTS) |
 | `TILLSPLIT_KEY` | key for stored credentials and encrypted receipts – back it up |
-| `ANTHROPIC_API_KEY` | Claude API key (only when using Claude) |
+| `ANTHROPIC_API_KEY` | Claude API key (only when using Claude). Easier: add or change it under *Settings → Actual → Text recognition → Claude API key* – it is checked, stored encrypted and takes precedence over the secret |
 | `BACKUP_PASSWORD`, `BACKUP_DIR` | backup encryption and location |
 | `REQUIRE_2FA` | `true` = every user must set up a second factor |
 | `TRUST_PROXY` | networks of the reverse proxy (real client IP) |

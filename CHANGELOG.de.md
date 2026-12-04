@@ -15,6 +15,9 @@ Docker-Images: `t3chdocklabs/tillsplit:<version>` und `ghcr.io/t3chdock-labs/til
   (mit QR-Code für die App), widerrufen und „zuletzt benutzt“ sehen. Routen `/api/v1/info`, `/api/v1/kraftstoff`
   (Tankpositionen mit Litern und Preis je Liter) und – mit „Finanzdaten aus Actual lesen“ – `/api/v1/actual/kategorien`
   und `/api/v1/actual/buchungen`. Anmeldung nur per `Authorization: Bearer`, siehe README.
+- **Claude-API-Schlüssel in der Oberfläche:** Admins hinterlegen oder wechseln ihn unter *Einstellungen → Texterkennung*.
+  Er wird vor dem Speichern kostenlos bei Anthropic geprüft, verschlüsselt gespeichert (mit `tillsplit_key`) und gilt
+  sofort, ohne Neustart. Er hat Vorrang vor dem Docker-Secret; „Hier entfernen“ schaltet zurück auf das Secret.
 
 ### Behoben
 - **Mein Konto, Einstellungen, Statistik:** Auf dem Handy war die Seite breiter als der Bildschirm und rechts abgeschnitten
