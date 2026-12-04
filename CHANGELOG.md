@@ -5,7 +5,7 @@
 All notable changes to TillSplit. Versions follow [Semantic Versioning](https://semver.org/);
 Docker images: `t3chdocklabs/tillsplit:<version>` and `ghcr.io/t3chdock-labs/tillsplit:<version>`.
 
-## [Unreleased]
+## [0.1.7] – 2026-12-04
 
 ### Added
 - **Account "Without Actual (TillSplit only)":** available in the account selection when uploading, on the receipt and
@@ -116,6 +116,7 @@ Docker images: `t3chdocklabs/tillsplit:<version>` and `ghcr.io/t3chdock-labs/til
 
 First public release.
 
+[0.1.7]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.3...v0.1.4
