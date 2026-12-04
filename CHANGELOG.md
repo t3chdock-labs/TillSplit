@@ -11,6 +11,14 @@ Docker images: `t3chdocklabs/tillsplit:<version>` and `ghcr.io/t3chdock-labs/til
 - **Account "Without Actual (TillSplit only)":** available in the account selection when uploading, on the receipt and
   under *Cards → accounts*. Such receipts (e.g. purchases of another person without their own Actual) are analysed but
   never booked in Actual. Assigned to a card, this applies automatically to all receipts paid with that card.
+- **API for other apps** (e.g. a mileage log), read-only: create accesses under *My account → Connect apps* (with a
+  QR code for the app), revoke them and see "last used". Routes `/api/v1/info`, `/api/v1/kraftstoff` (fuel items with
+  litres and price per litre) and – with "Also read financial data from Actual" – `/api/v1/actual/kategorien` and
+  `/api/v1/actual/buchungen`. Authentication only via `Authorization: Bearer`, see README.
+
+### Fixed
+- **My account, settings, statistics:** on phones the page was wider than the screen and cut off on the right (the
+  notification table stretched the column to 420 px).
 
 ## [0.1.6] – 2026-11-28
 

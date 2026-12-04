@@ -316,5 +316,16 @@
   "Die Rechnungen ergeben nicht genau die Abbuchung – bitte fehlende Rechnung ergänzen": "The invoices do not add up to exactly the debit – please add the missing invoice",
   "Mit Karte •••• {karte} bezahlt – wird mit der nächsten Kartenabrechnung zusammen gebucht.": "Paid with card •••• {karte} – will be booked together with the next card statement.",
   "Ohne Actual (nur TillSplit)": "Without Actual (TillSplit only)",
-  "Ohne Actual – nur in TillSplit erfasst, keine Buchung in Actual.": "Without Actual – only recorded in TillSplit, no booking in Actual."
+  "Ohne Actual – nur in TillSplit erfasst, keine Buchung in Actual.": "Without Actual – only recorded in TillSplit, no booking in Actual.",
+  "Bitte einen Namen angeben (z. B. das Gerät oder die App)": "Please enter a name (e.g. the device or the app)",
+  "Höchstens {n} API-Zugänge – bitte zuerst einen widerrufen": "At most {n} API accesses – please revoke one first",
+  "API-Zugang nicht gefunden": "API access not found",
+  "Nur lesender Zugriff": "Read-only access",
+  "API-Token fehlt oder ist ungültig": "API token missing or invalid",
+  "Parameter seit=JJJJ-MM-TT fehlt oder ist ungültig": "Parameter seit=YYYY-MM-DD is missing or invalid",
+  "Parameter bis=JJJJ-MM-TT ist ungültig": "Parameter bis=YYYY-MM-DD is invalid",
+  "Actual ist gerade nicht erreichbar": "Actual is currently not reachable",
+  "Parameter kategorien=<id>,<id> fehlt": "Parameter kategorien=<id>,<id> is missing",
+  "Höchstens 100 Kategorien je Abfrage": "At most 100 categories per request",
+  "Höchstens 400 Tage je Abfrage": "At most 400 days per request"
 }

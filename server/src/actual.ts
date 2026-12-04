@@ -978,3 +978,95 @@ export async function neuAufteilen(haushaltId: number, bonId: number): Promise<v
     throw fehler;
   }
 }
+
+// --- Lesezugriff für Fremd-Apps (/api/v1/actual/…) ---
+
+export type ApiKategorie = { id: string; name: string; gruppe: string; budget_id: string; budget: string };
+
+/** Ausgaben-Kategorien aller Buchungs-Budgets, ohne versteckte Kategorien und Einnahmen-Gruppen */
+export async function apiKategorien(haushaltId: number): Promise<ApiKategorie[]> {
+  const budgets = await buchungsBudgets(haushaltId);
+  const namen = await budgetNamen(haushaltId).catch(() => new Map<string, string>());
+  const liste: ApiKategorie[] = [];
+  for (const [i, budget] of budgets.entries()) {
+    try {
+      const gruppen = await mitActual(haushaltId, () => api.getCategoryGroups(), budget);
+      for (const g of gruppen) {
+        if (g.is_income || g.hidden) continue;
+        for (const k of g.categories ?? []) {
+          if (k.hidden) continue;
+          liste.push({ id: k.id, name: k.name, gruppe: g.name, budget_id: budget, budget: namen.get(budget) ?? "" });
+        }
+      }
+    } catch (fehler) {
+      if (i === 0) throw fehler;
+      console.warn(`Actual-Budget ${budget} nicht erreichbar:`, (fehler as Error).message);
+    }
+  }
+  return liste;
+}
+
+export type ApiBuchung = {
+  id: string; datum: string; betrag_cent: number; empfaenger: string; notiz: string | null;
+  kategorie_id: string; kategorie: string; konto: string; budget_id: string; bon_id: number | null; bon_ids: number[];
+};
+
+/**
+ * Buchungen bestimmter Kategorien in einem Zeitraum (alle Konten der Buchungs-Budgets).
+ * Aufgeteilte Buchungen liefern ihre Teile mit eigener Kategorie; Umbuchungen zwischen Konten fehlen.
+ * bon_id/bon_ids: TillSplit-Bons, aus denen die Buchung stammt.
+ */
+export async function apiBuchungen(haushaltId: number, kategorien: string[], seit: string, bis: string): Promise<ApiBuchung[]> {
+  const gesucht = new Set(kategorien);
+  const alle = await apiKategorien(haushaltId);
+  const katInfo = new Map(alle.filter((k) => gesucht.has(k.id)).map((k) => [k.id, k]));
+  const budgets = [...new Set([...katInfo.values()].map((k) => k.budget_id))];
+  if (!budgets.length) return [];
+
+  // Buchung (bzw. Elternbuchung) -> TillSplit-Bons
+  const bonZeilen = await sql<{ id: number; actual_tx_id: string }[]>`
+    select id, actual_tx_id from bons where haushalt_id = ${haushaltId} and actual_tx_id is not null order by id`;
+  const bonsZuTx = new Map<string, number[]>();
+  for (const b of bonZeilen) bonsZuTx.set(b.actual_tx_id, [...(bonsZuTx.get(b.actual_tx_id) ?? []), b.id]);
+
+  const ergebnis: ApiBuchung[] = [];
+  for (const budget of budgets) {
+    await mitActual(haushaltId, async () => {
+      const payees = new Map((await api.getPayees()).map((p) => [p.id, p.name]));
+      for (const konto of await api.getAccounts()) {
+        const liste: Transaktion[] = await api.getTransactions(konto.id, seit, bis);
+        const eltern = new Map(liste.filter((x) => x.is_parent).map((x) => [x.id, x]));
+        // Teile stehen je nach Version einzeln in der Liste oder nur am Elternsatz
+        const teile = new Map<string, Transaktion>();
+        for (const x of liste) {
+          if (x.is_parent) for (const s of (x as Transaktion & { subtransactions?: Transaktion[] }).subtransactions ?? []) teile.set(s.id, s);
+          else teile.set(x.id, x);
+        }
+        for (const x of teile.values()) {
+          if (!x.category || !katInfo.has(x.category) || x.transfer_id) continue;
+          const elternId = (x as Transaktion & { parent_id?: string | null }).parent_id ?? null;
+          const vater = elternId ? eltern.get(elternId) : undefined;
+          if (vater?.transfer_id) continue;
+          const payee = x.payee ?? vater?.payee ?? null;
+          const empfaenger = (payee && payees.get(payee)) || x.imported_payee || vater?.imported_payee || "";
+          const bonIds = bonsZuTx.get(x.id) ?? (elternId ? bonsZuTx.get(elternId) : undefined) ?? [];
+          const kat = katInfo.get(x.category)!;
+          ergebnis.push({
+            id: x.id,
+            datum: x.date,
+            betrag_cent: x.amount,
+            empfaenger,
+            notiz: x.notes ?? vater?.notes ?? null,
+            kategorie_id: kat.id,
+            kategorie: kat.name,
+            konto: konto.name,
+            budget_id: budget,
+            bon_id: bonIds[0] ?? null,
+            bon_ids: bonIds,
+          });
+        }
+      }
+    }, budget);
+  }
+  return ergebnis.sort((a, b) => a.datum.localeCompare(b.datum) || a.id.localeCompare(b.id));
+}

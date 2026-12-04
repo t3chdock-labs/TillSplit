@@ -9,6 +9,7 @@ import {
   type RegistrationResponseJSON,
 } from "@simplewebauthn/server";
 import QRCode from "qrcode";
+import { tokenAnmelden } from "./apiTokens.js";
 import { config } from "./config.js";
 import { einstellungSchreiben, sql } from "./db.js";
 import { datumFormat, SPRACHEN, standardSpracheSetzen, t, type Sprache } from "./i18n.js";
@@ -196,6 +197,20 @@ export async function authRouten(app: FastifyInstance) {
     const roh = req.url.split("?")[0].replace(/\/{2,}/g, "/");
     const pfad = req.routeOptions?.url ?? roh;
     if (!pfad.startsWith("/api/") && !roh.startsWith("/api/")) return;
+
+    // API für Fremd-Apps: nur Bearer-Token, nie Cookies; nur lesend
+    if (pfad.startsWith("/api/v1/") || roh.startsWith("/api/v1/")) {
+      if (req.method !== "GET" && req.method !== "HEAD") return antwort.code(405).send({ fehler: "Nur lesender Zugriff" });
+      const tn = await tokenAnmelden(req);
+      if (!tn) {
+        return antwort.code(401).header("www-authenticate", 'Bearer realm="TillSplit"').send({ fehler: "API-Token fehlt oder ist ungültig" });
+      }
+      req.nutzer = {
+        id: tn.id, email: tn.email, name: tn.name, admin: false, passwortAendern: false, zweiFaktor: true,
+        haushaltId: tn.haushaltId, rechte: tn.rechte, sitzung: `api:${tn.tokenId}`,
+      };
+      return;
+    }
 
     // Schutz gegen Cross-Site-Anfragen: verändernde Anfragen nur von der eigenen Seite
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
