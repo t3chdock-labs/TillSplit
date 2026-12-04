@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api } from "../api";
-import type { Konto } from "../api";
+import { NUR_TILLSPLIT, type Konto } from "../api";
 import { statusText } from "../format";
+import { t } from "../i18n";
 
 /** Daten laden mit Ladezustand, Fehler und Neu-Laden */
 export function useDaten<T>(pfad: string | null) {
@@ -48,11 +49,14 @@ export function StatusMarke({ status }: { status: string }) {
 }
 
 /** <option>s für Actual-Konten, bei mehreren Budgets nach Budget gruppiert */
-export function KontoOptionen({ konten }: { konten: Konto[] }) {
+export function KontoOptionen({ konten, nurTillsplit = false }: { konten: Konto[]; nurTillsplit?: boolean }) {
   const budgets = [...new Set(konten.map((k) => k.budget_name ?? ""))];
-  if (budgets.length < 2) return <>{konten.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</>;
+  // „Ohne Actual“: Bon wird nur in TillSplit erfasst, nie in Actual gebucht
+  const ohne = nurTillsplit && <option value={NUR_TILLSPLIT}>{t("Ohne Actual (nur TillSplit)")}</option>;
+  if (budgets.length < 2) return <>{konten.map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}{ohne}</>;
   return (
     <>
+      {ohne}
       {budgets.map((b) => (
         <optgroup key={b} label={b}>
           {konten

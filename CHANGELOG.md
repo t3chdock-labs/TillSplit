@@ -5,6 +5,13 @@
 All notable changes to TillSplit. Versions follow [Semantic Versioning](https://semver.org/);
 Docker images: `t3chdocklabs/tillsplit:<version>` and `ghcr.io/t3chdock-labs/tillsplit:<version>`.
 
+## [Unreleased]
+
+### Added
+- **Account "Without Actual (TillSplit only)":** available in the account selection when uploading, on the receipt and
+  under *Cards → accounts*. Such receipts (e.g. purchases of another person without their own Actual) are analysed but
+  never booked in Actual. Assigned to a card, this applies automatically to all receipts paid with that card.
+
 ## [0.1.6] – 2026-11-28
 
 ### Added

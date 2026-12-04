@@ -5,6 +5,13 @@
 Alle wichtigen Änderungen an TillSplit. Die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/);
 Docker-Images: `t3chdocklabs/tillsplit:<version>` und `ghcr.io/t3chdock-labs/tillsplit:<version>`.
 
+## [Unreleased]
+
+### Neu
+- **Konto „Ohne Actual (nur TillSplit)“:** in der Kontoauswahl beim Hochladen, beim Bon und unter *Karten → Konten*.
+  Solche Bons (z. B. Einkäufe einer anderen Person ohne eigenes Actual) werden ausgewertet, aber nie in Actual gebucht.
+  Einer Karte zugeordnet, gilt das automatisch für alle Bons mit dieser Karte.
+
 ## [0.1.6] – 2026-11-28
 
 ### Neu
