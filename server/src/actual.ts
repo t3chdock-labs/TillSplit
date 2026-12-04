@@ -727,6 +727,9 @@ export async function kontoZurKarte(haushaltId: number, endziffern: string | nul
   return z?.actual_konto_id ?? null;
 }
 
+/** Kontowahl „Ohne Actual“ (gleicher Wert wie im Web): Bon nur in TillSplit erfassen, nie in Actual buchen */
+export const NUR_TILLSPLIT = "nur-tillsplit";
+
 export type AbgleichErgebnis = { ergebnis: "gebucht" | "wartet" | "auswahl" | "kein_konto" | "nur_tillsplit" | "aus" | "duplikat"; text: string };
 
 /**
@@ -745,6 +748,12 @@ export async function abgleichen(haushaltId: number, bonId: number): Promise<Abg
     const text = t("Mögliches Duplikat von Bon {nr} – bitte erst löschen oder als „kein Duplikat“ bestätigen.", { nr: bon.dublette_von });
     await sql`update bons set abgleich_hinweis = ${text}, abgleich_am = now() where id = ${bonId} and haushalt_id = ${haushaltId}`;
     return { ergebnis: "duplikat", text };
+  }
+  // „Ohne Actual“ gewählt (von Hand oder über die Karte): nur in TillSplit erfassen
+  if (bon.actual_konto_id === NUR_TILLSPLIT) {
+    const text = t("Ohne Actual – nur in TillSplit erfasst, keine Buchung in Actual.");
+    await sql`update bons set status = 'geprueft', abgleich_hinweis = ${text}, abgleich_am = now() where id = ${bonId} and haushalt_id = ${haushaltId}`;
+    return { ergebnis: "nur_tillsplit", text };
   }
   if (!(await actualEingerichtet(haushaltId))) return { ergebnis: "aus", text: t("Actual ist nicht eingerichtet") };
   const einstellung = await actualEinstellung(haushaltId);

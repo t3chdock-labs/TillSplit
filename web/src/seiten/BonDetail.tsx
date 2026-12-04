@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, type AbgleichErgebnis, type Bon, type Gruppe, type Kandidat, type Konto, type Position, type Zahlung } from "../api";
+import { api, NUR_TILLSPLIT, type AbgleichErgebnis, type Bon, type Gruppe, type Kandidat, type Konto, type Position, type Zahlung } from "../api";
 import { Farbpunkt, Hinweis, KontoOptionen, StatusMarke, useDaten } from "../komponenten/Bausteine";
 import { GruppenWahl } from "../komponenten/GruppenWahl";
 import { PdfAnsicht } from "../komponenten/PdfAnsicht";
@@ -611,7 +611,7 @@ export function BonDetail() {
                       onChange={(e) => (setKonto(e.target.value), setGeaendert(true))}
                     >
                       <option value="">{zahlung === "bar" ? t("Wie in den Einstellungen") : t("Alle Konten durchsuchen")}</option>
-                      <KontoOptionen konten={konten ?? []} />
+                      <KontoOptionen konten={konten ?? []} nurTillsplit />
                     </select>
                   </label>
                 </div>
@@ -754,7 +754,11 @@ export function BonDetail() {
               </div>}
               {meldung && <Hinweis art={meldung.art === "gut" ? "gut" : "fehler"}>{meldung.text}</Hinweis>}
 
-              {bearbeiten && (bon.status === "geprueft" || bon.status === "wartet" || bon.status === "gebucht") && !geaendert && (
+              {bearbeiten && bon.actual_konto_id === NUR_TILLSPLIT && bon.status !== "gebucht" && !geaendert && (
+                <Hinweis art="info">{t("Ohne Actual – dieser Bon wird nur in TillSplit erfasst und nicht in Actual gebucht.")}</Hinweis>
+              )}
+              {bearbeiten && (bon.status === "geprueft" || bon.status === "wartet" || bon.status === "gebucht") && !geaendert &&
+                (bon.actual_konto_id !== NUR_TILLSPLIT || bon.status === "gebucht") && (
                 <ActualBereich key={`${bon.status}-${bon.actual_konto_id}-${bon.zahlung}-${bon.summe_cent}`} bon={bon} konten={konten} aufteilung={aufteilung} onGebucht={neuLaden} />
               )}
               {bearbeiten && !bon.erstattung && !geaendert && bon.status !== "fehler" && (

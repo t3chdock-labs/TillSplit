@@ -2,7 +2,7 @@ import { DarstellungWahl } from "../komponenten/DarstellungWahl";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { datum, geld, inWaehrung, usCent, waehrungSetzen, zahl } from "../format";
-import { api, type Gruppe, type Konto } from "../api";
+import { api, NUR_TILLSPLIT, type Gruppe, type Konto } from "../api";
 import { Farbpunkt, Hinweis, KontoOptionen, Kopf, useDaten } from "../komponenten/Bausteine";
 import { Symbol } from "../komponenten/Symbol";
 import { useSitzung } from "../sitzung";
@@ -1032,10 +1032,10 @@ function Karten({ konten }: { konten: Konto[] }) {
               onChange={(e) => speichern(k.endziffern, e.target.value || null)}
             >
               <option value="">{t("– Konto zuordnen –")}</option>
-              <KontoOptionen konten={konten} />
+              <KontoOptionen konten={konten} nurTillsplit />
             </select>
             <span className="ml-auto text-xs text-text-3">{t("{n} Bon|{n} Bons", { n: k.anzahl_bons })}</span>
-            {k.actual_konto_id && (
+            {k.actual_konto_id && k.actual_konto_id !== NUR_TILLSPLIT && (
               <div className="w-full space-y-2 sm:pl-[6.75rem]">
                 <label className="flex cursor-pointer items-start gap-2 text-[13px]">
                   <input
@@ -1087,7 +1087,7 @@ function Karten({ konten }: { konten: Konto[] }) {
         />
         <select className="eingabe w-56" value={neu.konto} onChange={(e) => setNeu({ ...neu, konto: e.target.value })}>
           <option value="">{t("Konto wählen")}</option>
-          <KontoOptionen konten={konten} />
+          <KontoOptionen konten={konten} nurTillsplit />
         </select>
         <button className="knopf-zweit" disabled={neu.endziffern.length !== 4 || !neu.konto}>
           <Symbol name="plus" className="size-4" /> {t("Karte hinzufügen")}

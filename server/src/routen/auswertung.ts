@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { actualKonten } from "../actual.js";
+import { actualKonten, NUR_TILLSPLIT } from "../actual.js";
 import { zugriff } from "../auth.js";
 import { sql } from "../db.js";
 import { t } from "../i18n.js";
@@ -55,7 +55,7 @@ export async function auswertungRouten(app: FastifyInstance) {
       for (const k of await actualKonten(h).catch(() => [])) if (!namen.has(k.id)) namen.set(k.id, k);
     return zeilen.map((z) => ({
       id: z.id ?? OHNE_KONTO,
-      name: z.id ? (namen.get(z.id)?.name ?? t("Unbekanntes Konto")) : t("Ohne Konto"),
+      name: z.id === NUR_TILLSPLIT ? t("Ohne Actual (nur TillSplit)") : z.id ? (namen.get(z.id)?.name ?? t("Unbekanntes Konto")) : t("Ohne Konto"),
       budget_name: z.id ? (namen.get(z.id)?.budget_name ?? null) : null,
       bons: z.bons,
     }));

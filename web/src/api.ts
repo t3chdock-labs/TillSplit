@@ -163,6 +163,9 @@ export type UrsprungKandidat = {
   treffer: "bestellnummer" | "positionen" | "summe" | null;
 };
 
+/** Kontowahl „Ohne Actual“: Bon wird nur in TillSplit erfasst (z. B. Einkauf einer anderen Person ohne eigenes Actual) */
+export const NUR_TILLSPLIT = "nur-tillsplit";
+
 export type SammelBon = { id: number; datum: string | null; summe_cent: number; haendler: string | null };
 
 /** Vorschlag aus dem Abgleich: mehrere offene Bons ergeben zusammen genau eine Abbuchung */

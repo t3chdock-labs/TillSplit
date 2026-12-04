@@ -314,5 +314,7 @@
   "Der Bon wird noch gelesen": "The receipt is still being read",
   "Diese Rückgabe wurde von Hand erfasst – ihr Bild ist der Kaufbeleg und kann nicht neu gelesen werden": "This return was recorded by hand – its image is the purchase receipt and cannot be read again",
   "Die Rechnungen ergeben nicht genau die Abbuchung – bitte fehlende Rechnung ergänzen": "The invoices do not add up to exactly the debit – please add the missing invoice",
-  "Mit Karte •••• {karte} bezahlt – wird mit der nächsten Kartenabrechnung zusammen gebucht.": "Paid with card •••• {karte} – will be booked together with the next card statement."
+  "Mit Karte •••• {karte} bezahlt – wird mit der nächsten Kartenabrechnung zusammen gebucht.": "Paid with card •••• {karte} – will be booked together with the next card statement.",
+  "Ohne Actual (nur TillSplit)": "Without Actual (TillSplit only)",
+  "Ohne Actual – nur in TillSplit erfasst, keine Buchung in Actual.": "Without Actual – only recorded in TillSplit, no booking in Actual."
 }

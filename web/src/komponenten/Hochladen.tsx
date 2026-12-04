@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
-import { api, type Konto } from "../api";
+import { api, NUR_TILLSPLIT, type Konto } from "../api";
 import { KontoOptionen } from "./Bausteine";
 import { BildZuschnitt, bilderZusammenfuegen, zuschneidbar } from "./BildZuschnitt";
 import { Symbol } from "./Symbol";
@@ -115,7 +115,7 @@ function ZahlungsDialog({
     { wert: "bar", titel: t("Bar"), text: t("Wird direkt gebucht"), symbol: "bons" },
   ];
   const kontoAuswahl = konten?.filter((k) => !k.offbudget) ?? [];
-  const kontoGueltig = !vorgabe.konto || kontoAuswahl.some((k) => k.id === vorgabe.konto);
+  const kontoGueltig = !vorgabe.konto || vorgabe.konto === NUR_TILLSPLIT || kontoAuswahl.some((k) => k.id === vorgabe.konto);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center" onClick={onAbbrechen}>
@@ -203,7 +203,7 @@ function ZahlungsDialog({
               <option value="">
                 {vorgabe.zahlung === "bar" ? t("Wie in den Einstellungen") : t("Automatisch (über die Karte auf dem Bon)")}
               </option>
-              <KontoOptionen konten={kontoAuswahl} />
+              <KontoOptionen konten={kontoAuswahl} nurTillsplit />
             </select>
           </label>
         )}
