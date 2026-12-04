@@ -7,6 +7,10 @@ import { anweisung, bonSchema, type BonErgebnis } from "./schema.js";
 import type { KiEingabe } from "./index.js";
 
 let client: Anthropic | null = null;
+/** Nach einem neuen API-Schlüssel: Client neu anlegen (liest ANTHROPIC_API_KEY beim Anlegen) */
+export const claudeClientZuruecksetzen = () => {
+  client = null;
+};
 
 export type ClaudeOptionen = {
   /** abweichendes Modell, sonst CLAUDE_MODEL */

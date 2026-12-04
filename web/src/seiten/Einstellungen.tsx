@@ -45,6 +45,8 @@ type EinstellungenDaten = {
   };
   claudeModell: string;
   claudeSchluessel: boolean;
+  /** nur für Admins: woher der Claude-Schlüssel kommt und seine letzten 4 Zeichen */
+  claudeSchluesselStand: SchluesselStand | null;
   /** Sprache der Installation: Artikelnamen der KI, Startgruppen, Meldungen aus der Hintergrundarbeit */
   sprache: string;
   sprachen: { code: string; name: string }[];
@@ -577,6 +579,101 @@ function Warengruppen() {
   );
 }
 
+type SchluesselStand = { quelle: "oberflaeche" | "umgebung" | null; ende: string | null };
+
+/** Claude-API-Schlüssel hinterlegen, prüfen oder entfernen – statt das Docker-Secret auszutauschen */
+function ClaudeSchluessel({ stand: anfang, onGeaendert }: { stand: SchluesselStand | null; onGeaendert: (vorhanden: boolean) => void }) {
+  const [stand, setStand] = useState<SchluesselStand>(anfang ?? { quelle: null, ende: null });
+  const [offen, setOffen] = useState(false);
+  const [eingabe, setEingabe] = useState("");
+  const [arbeitet, setArbeitet] = useState(false);
+  const [meldung, setMeldung] = useState<{ art: "gut" | "fehler"; text: string } | null>(null);
+
+  const ausfuehren = async (fn: () => Promise<SchluesselStand | null>, erfolg: string) => {
+    setArbeitet(true);
+    setMeldung(null);
+    try {
+      const neu = await fn();
+      if (neu) {
+        setStand(neu);
+        onGeaendert(neu.quelle != null);
+      }
+      setMeldung({ art: "gut", text: erfolg });
+      setOffen(false);
+      setEingabe("");
+    } catch (e) {
+      setMeldung({ art: "fehler", text: (e as Error).message });
+    } finally {
+      setArbeitet(false);
+    }
+  };
+
+  return (
+    <div className="mt-3 space-y-2 rounded-xl border border-rand p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-0 flex-1">
+          <div className="font-medium text-text">{t("Claude-API-Schlüssel")}</div>
+          <div className="text-xs">
+            {stand.quelle === "oberflaeche"
+              ? t("Hier hinterlegt · endet auf …{ende}", { ende: stand.ende ?? "" })
+              : stand.quelle === "umgebung"
+                ? t("Aus Docker-Secret bzw. ANTHROPIC_API_KEY · endet auf …{ende}", { ende: stand.ende ?? "" })
+                : t("Kein Schlüssel hinterlegt – Claude kann keine Bons lesen.")}
+          </div>
+        </div>
+        {stand.quelle && !offen && (
+          <button className="knopf-leise text-xs" disabled={arbeitet} onClick={() => void ausfuehren(async () => (await api.post("/api/admin/claude-schluessel/pruefen"), null), t("Schlüssel funktioniert."))}>
+            {t("Prüfen")}
+          </button>
+        )}
+        {!offen && (
+          <button className="knopf-zweit text-xs" onClick={() => (setOffen(true), setMeldung(null))}>
+            {stand.quelle ? t("Ändern") : t("Hinterlegen")}
+          </button>
+        )}
+      </div>
+      {offen && (
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ausfuehren(() => api.put<SchluesselStand>("/api/admin/claude-schluessel", { schluessel: eingabe.trim() }), t("Schlüssel geprüft und gespeichert – gilt ab sofort."));
+          }}
+        >
+          <input
+            className="eingabe font-mono"
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="sk-ant-…"
+            value={eingabe}
+            onChange={(e) => setEingabe(e.target.value)}
+          />
+          <p className="text-xs text-text-3">
+            {t("Neuen Schlüssel in der Anthropic-Console unter „API Keys“ anlegen. TillSplit prüft ihn vor dem Speichern (kostenlos) und speichert ihn verschlüsselt. Danach den alten Schlüssel in der Console löschen.")}{" "}
+            <a className="text-akzent underline" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">console.anthropic.com</a>
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
+            {stand.quelle === "oberflaeche" && (
+              <button
+                type="button"
+                className="knopf-leise mr-auto text-xs"
+                disabled={arbeitet}
+                onClick={() => void ausfuehren(() => api.delete<SchluesselStand>("/api/admin/claude-schluessel"), t("Schlüssel entfernt."))}
+              >
+                {t("Hier entfernen")}
+              </button>
+            )}
+            <button type="button" className="knopf-zweit" onClick={() => (setOffen(false), setEingabe(""))}>{t("Abbrechen")}</button>
+            <button className="knopf-haupt" disabled={!eingabe.trim() || arbeitet}>{arbeitet ? t("Wird geprüft …") : t("Prüfen und speichern")}</button>
+          </div>
+        </form>
+      )}
+      {meldung && <Hinweis art={meldung.art}>{meldung.text}</Hinweis>}
+    </div>
+  );
+}
+
 function OllamaServer({ entwurf, setEntwurf }: { entwurf: EinstellungenDaten; setEntwurf: (e: EinstellungenDaten) => void }) {
   return (
     <label className="block text-xs text-text-2">
@@ -731,7 +828,7 @@ function Verbindungen() {
             <p className="mt-1 text-xs">
               {t("Kosten je Bon sind Richtwerte aus bisherigen Bons (lange Bons kosten mehr). Anthropic rechnet in US-Dollar ab. Vorgabe beim ersten Start kommt aus CLAUDE_MODEL; die Auswahl hier hat Vorrang.")}
             </p>
-            {!entwurf.claudeSchluessel && <div className="mt-2"><Hinweis art="warnung">{t("ANTHROPIC_API_KEY ist nicht gesetzt.")}</Hinweis></div>}
+            <ClaudeSchluessel stand={entwurf.claudeSchluesselStand} onGeaendert={(vorhanden) => setEntwurf({ ...entwurf, claudeSchluessel: vorhanden })} />
             <div className="mt-3 space-y-2 rounded-xl border border-rand p-3">
               <div className="font-medium text-text">{t("Wenn die Positionen nicht zur Bonsumme passen")}</div>
               <div className="flex flex-wrap gap-1.5">

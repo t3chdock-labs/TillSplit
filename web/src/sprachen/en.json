@@ -474,7 +474,6 @@
   "Lokal, sparsam": "Local, lightweight",
   "Modell für die Erkennung": "Model for recognition",
   "Kosten je Bon sind Richtwerte aus bisherigen Bons (lange Bons kosten mehr). Anthropic rechnet in US-Dollar ab. Vorgabe beim ersten Start kommt aus CLAUDE_MODEL; die Auswahl hier hat Vorrang.": "Costs per receipt are estimates based on previous receipts (long receipts cost more). Anthropic bills in US dollars. The initial default comes from CLAUDE_MODEL; the choice here takes precedence.",
-  "ANTHROPIC_API_KEY ist nicht gesetzt.": "ANTHROPIC_API_KEY is not set.",
   "Wenn die Positionen nicht zur Bonsumme passen": "If the line items do not match the receipt total",
   "Nachfragen": "Ask first",
   "Automatisch nachlesen": "Re-read automatically",
@@ -938,5 +937,19 @@
   "Widerrufen": "Revoke",
   "Name, z. B. „Fahrtenbuch Pixel“": "Name, e.g. \"Mileage log Pixel\"",
   "Auch Finanzdaten aus Actual lesen": "Also read financial data from Actual",
-  "Zugang anlegen": "Create access"
+  "Zugang anlegen": "Create access",
+  "Claude-API-Schlüssel": "Claude API key",
+  "Hier hinterlegt · endet auf …{ende}": "Stored here · ends in …{ende}",
+  "Aus Docker-Secret bzw. ANTHROPIC_API_KEY · endet auf …{ende}": "From Docker secret or ANTHROPIC_API_KEY · ends in …{ende}",
+  "Kein Schlüssel hinterlegt – Claude kann keine Bons lesen.": "No key stored – Claude cannot read receipts.",
+  "Schlüssel funktioniert.": "Key works.",
+  "Prüfen": "Check",
+  "Ändern": "Change",
+  "Hinterlegen": "Add",
+  "Schlüssel geprüft und gespeichert – gilt ab sofort.": "Key checked and saved – effective immediately.",
+  "Neuen Schlüssel in der Anthropic-Console unter „API Keys“ anlegen. TillSplit prüft ihn vor dem Speichern (kostenlos) und speichert ihn verschlüsselt. Danach den alten Schlüssel in der Console löschen.": "Create a new key in the Anthropic Console under \"API Keys\". TillSplit checks it before saving (free of charge) and stores it encrypted. Afterwards delete the old key in the console.",
+  "Schlüssel entfernt.": "Key removed.",
+  "Hier entfernen": "Remove here",
+  "Wird geprüft …": "Checking …",
+  "Prüfen und speichern": "Check and save"
 }

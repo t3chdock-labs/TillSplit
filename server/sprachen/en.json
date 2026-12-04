@@ -327,5 +327,10 @@
   "Actual ist gerade nicht erreichbar": "Actual is currently not reachable",
   "Parameter kategorien=<id>,<id> fehlt": "Parameter kategorien=<id>,<id> is missing",
   "Höchstens 100 Kategorien je Abfrage": "At most 100 categories per request",
-  "Höchstens 400 Tage je Abfrage": "At most 400 days per request"
+  "Höchstens 400 Tage je Abfrage": "At most 400 days per request",
+  "Das sieht nicht nach einem Claude-API-Schlüssel aus (beginnt mit sk-ant-)": "That does not look like a Claude API key (starts with sk-ant-)",
+  "Kein Claude-API-Schlüssel hinterlegt": "No Claude API key stored",
+  "Anthropic lehnt den Schlüssel ab": "Anthropic rejects the key",
+  "Der Schlüssel hat keine Berechtigung für die API": "The key has no permission for the API",
+  "Anthropic ist gerade nicht erreichbar": "Anthropic is currently not reachable"
 }

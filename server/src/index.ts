@@ -20,6 +20,7 @@ import { finanzRouten } from "./routen/finanzen.js";
 import { stammdatenRouten } from "./routen/stammdaten.js";
 import { statistikRouten } from "./routen/statistik.js";
 import { benachrichtigungRouten } from "./routen/benachrichtigungen.js";
+import { claudeSchluesselLaden } from "./ki/schluessel.js";
 import { apiTokenRouten } from "./apiTokens.js";
 import { v1Routen } from "./routen/v1.js";
 import { benachrichtigungenPlanen } from "./benachrichtigungen.js";
@@ -149,6 +150,8 @@ if (fs.existsSync(config.webVerzeichnis)) {
 await migrieren();
 // Sprache der Installation (bei der Ersteinrichtung gewählt)
 standardSpracheSetzen(await einstellungLesen<string | null>("sprache", null));
+// Claude-Schlüssel aus der Oberfläche (hat Vorrang vor Secret/Umgebung)
+await claudeSchluesselLaden().catch((e) => console.warn("Claude-Schlüssel:", (e as Error).message));
 await ersteinrichtung();
 await app.listen({ host: "0.0.0.0", port: config.port });
 await offeneWiederaufnehmen();
