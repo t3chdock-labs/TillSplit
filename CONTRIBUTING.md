@@ -27,6 +27,7 @@ node werkzeuge/texte-pruefen.mjs          # all UI texts translated?
 ## Code conventions
 
 - Code, identifiers and comments are **German** (e.g. `bons.ts`, `haendler`, `pruefen`). Please keep it that way.
+  Exception: the browser extension in `extension/` is written in English.
 - Every visible text goes through `t("…")`; the German text is the key. Add the English translation to
   `web/src/sprachen/en.json` or `server/sprachen/en.json`.
 - New database changes go into a new numbered file in `server/migrations/`.
@@ -52,7 +53,7 @@ Danke, dass du bei TillSplit mithilfst!
 - **Fehler und Ideen:** Issue mit einer der Vorlagen anlegen. Sicherheitsprobleme: siehe [SECURITY.md](SECURITY.md).
 - **Größere Änderungen:** bitte zuerst ein Issue öffnen, damit wir den Weg absprechen.
 - **Vor dem Pull Request:** `npm run check` in `server` und `web`, dazu `node werkzeuge/texte-pruefen.mjs`.
-- **Code und Kommentare sind deutsch.** Sichtbare Texte laufen über `t("…")`, der deutsche Text ist der Schlüssel;
+- **Code und Kommentare sind deutsch** (Ausnahme: die Browser-Erweiterung in `extension/` ist englisch). Sichtbare Texte laufen über `t("…")`, der deutsche Text ist der Schlüssel;
   die englische Übersetzung kommt nach `web/src/sprachen/en.json` bzw. `server/sprachen/en.json`.
 - Datenbankänderungen als neue nummerierte Datei in `server/migrations/`.
 - Niemals `.env`, API-Schlüssel, echte Bons oder Backups einchecken.

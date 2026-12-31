@@ -1,4 +1,4 @@
-# Typprüfung von Server und Oberfläche bei jedem Push und Pull Request.
+# Typprüfung und Tests von Server, Oberfläche und Browser-Erweiterung bei jedem Push und Pull Request.
 name: Prüfen
 
 on:
@@ -26,3 +26,17 @@ jobs:
         working-directory: ${{ matrix.teil }}
       - run: npm run check
         working-directory: ${{ matrix.teil }}
+      - run: npm test --if-present
+        working-directory: ${{ matrix.teil }}
+
+  erweiterung:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+        working-directory: extension
+      - run: npm test
+        working-directory: extension

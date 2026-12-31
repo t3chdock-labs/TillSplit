@@ -18,6 +18,12 @@ const filter = [
   { wert: "fehler", text: t("Fehler") },
 ];
 
+const bereiche = [
+  { wert: "", text: t("Privat und Gewerbe") },
+  { wert: "privat", text: t("Nur Privat") },
+  { wert: "gewerbe", text: t("Nur Gewerbe") },
+];
+
 type ZeitArt = "alle" | "jahr" | "monat" | "tag" | "frei";
 const zeitArten: { wert: ZeitArt; text: string }[] = [
   { wert: "alle", text: t("Alle Zeiten") },
@@ -74,6 +80,7 @@ export function Bons() {
     if (s != null) setStatus(s);
   }, [adresse]);
   const [suche, setSuche] = useState("");
+  const [bereich, setBereich] = useState("");
   const [seite, setSeite] = useState(1);
   const [zeitArt, setZeitArt] = useState<ZeitArt>("alle");
   const [zeit, setZeit] = useState(() => ({
@@ -90,13 +97,14 @@ export function Bons() {
   const pfad = useMemo(() => {
     const p = new URLSearchParams({ seite: String(seite) });
     if (status) p.set("status", status);
+    if (bereich) p.set("bereich", bereich);
     if (suche.trim()) p.set("suche", suche.trim());
     const { von, bis } = zeitraumVon(zeitArt, zeit);
     if (von) p.set("von", von);
     if (bis) p.set("bis", bis);
     return `/api/bons?${p}`;
-  }, [status, suche, seite, zeitArt, zeit]);
-  const gefiltert = Boolean(status || suche || zeitArt !== "alle");
+  }, [status, bereich, suche, seite, zeitArt, zeit]);
+  const gefiltert = Boolean(status || bereich || suche || zeitArt !== "alle");
   const jahre = useMemo(() => {
     const jetzt = new Date().getFullYear();
     return Array.from({ length: 8 }, (_, i) => String(jetzt - i));
@@ -217,8 +225,15 @@ export function Bons() {
         </div>
       </div>
 
-      {/* Zeitfilter nach Bon-Datum */}
+      {/* Bereich und Zeitfilter nach Bon-Datum */}
       <div className="mb-4 flex flex-wrap items-center gap-1.5">
+        <select className="eingabe w-auto py-1.5" value={bereich} onChange={(e) => (setBereich(e.target.value), setSeite(1))} aria-label={t("Bereich")}>
+          {bereiche.map((b) => (
+            <option key={b.wert} value={b.wert}>
+              {b.text}
+            </option>
+          ))}
+        </select>
         {zeitArten.map((z) => (
           <button key={z.wert} className={`chip ${zeitArt === z.wert ? "chip-aktiv" : ""}`} onClick={() => (setZeitArt(z.wert), setSeite(1))}>
             {z.text}
@@ -325,6 +340,9 @@ export function Bons() {
                       <span className="shrink-0 rounded-full bg-red-500/15 px-2 py-0.5 text-[11px] font-semibold text-fehler" title={t("Im Bild steht ein anderes Geschäft")}>
                         {t("Bild prüfen")}
                       </span>
+                    )}
+                    {b.bereich === "gewerbe" && (
+                      <span className="shrink-0 rounded-full bg-akzent-hell px-2 py-0.5 text-[11px] font-semibold text-akzent">{t("Gewerbe")}</span>
                     )}
                     {b.sammel && (
                       <span className="shrink-0 rounded-full bg-akzent-hell px-2 py-0.5 text-[11px] font-semibold text-akzent" title={t("Mit anderen Bons zusammen auf eine Abbuchung gebucht")}>

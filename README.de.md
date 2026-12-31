@@ -208,9 +208,9 @@ Dazu Postgres im Stack für Grafana erreichbar machen (gemeinsames Netzwerk oder
 
 ## API für Fremd-Apps
 
-Andere Apps (z. B. ein Fahrtenbuch) können Daten eines Haushalts **lesen**, nie ändern. Den Zugang legst du unter *Mein Konto → Apps verbinden* an: Name eingeben, optional „Auch Finanzdaten aus Actual lesen“, dann den QR-Code in der App scannen (enthält `{"typ":"tillsplit-api","url":…,"token":…}`) oder Adresse und Zugang kopieren. Der Zugang wird nur einmal angezeigt, gespeichert ist nur sein Hash. Er gilt für dich und den aktuellen Haushalt, höchstens mit deinen Rechten, bis du ihn widerrufst; „zuletzt benutzt“ steht in der Liste, Anlegen, Widerrufen und Zugriffe stehen im Protokoll.
+Andere Apps (z. B. ein Fahrtenbuch) können Daten eines Haushalts **lesen** oder – mit einem eigenen Zugang der Art „Nur Belege importieren“ – neue Belege **hochladen**, ohne etwas zu lesen (z. B. die Browser-Erweiterung für [Amazon-Rechnungen](docs/amazon-import.md)). Den Zugang legst du unter *Mein Konto → Apps verbinden* an: Name eingeben, optional „Auch Finanzdaten aus Actual lesen“, dann den QR-Code in der App scannen (enthält `{"typ":"tillsplit-api","url":…,"token":…}`) oder Adresse und Zugang kopieren. Der Zugang wird nur einmal angezeigt, gespeichert ist nur sein Hash. Er gilt für dich und den aktuellen Haushalt, höchstens mit deinen Rechten, bis du ihn widerrufst; „zuletzt benutzt“ steht in der Liste, Anlegen, Widerrufen und Zugriffe stehen im Protokoll.
 
-Anmeldung nur per Kopfzeile `Authorization: Bearer ts_…` (keine Cookies), nur `GET`, höchstens 120 Anfragen je Minute und Zugang.
+Anmeldung nur per Kopfzeile `Authorization: Bearer ts_…` (keine Cookies), nur `GET` (außer beim Import), höchstens 120 Anfragen je Minute und Zugang.
 
 | Route | Recht | Inhalt |
 |---|---|---|
@@ -218,6 +218,7 @@ Anmeldung nur per Kopfzeile `Authorization: Bearer ts_…` (keine Cookies), nur 
 | `GET /api/v1/kraftstoff?seit=JJJJ-MM-TT[&bis=…]` | Bons sehen | Tankpositionen (Untergruppe „Tanken“ oder Kraftstoff im Namen, Menge in Litern), nach Datum und Uhrzeit: `{bon_id, position_id, datum, uhrzeit, haendler, filiale, name, kraftstoff, liter, betrag_cent, preis_pro_liter, status}` – `kraftstoff`: diesel, super, e10, lpg oder null |
 | `GET /api/v1/actual/kategorien` | Finanzdaten | Ausgaben-Kategorien aller Buchungs-Budgets ohne versteckte: `{id, name, gruppe, budget_id, budget}` |
 | `GET /api/v1/actual/buchungen?kategorien=<id>,<id>&seit=…[&bis=…]` | Finanzdaten | Buchungen dieser Kategorien (höchstens 400 Tage): `{id, datum, betrag_cent, empfaenger, notiz, kategorie_id, kategorie, konto, budget_id, bon_id, bon_ids}` – aufgeteilte Buchungen als einzelne Teile, ohne Umbuchungen; negativ = Ausgabe; `bon_id`: TillSplit-Bon, aus dem die Buchung stammt |
+| `POST /api/v1/belege` | nur Import-Zugang | PDF-Beleg hochladen, siehe [docs/amazon-import.md](docs/amazon-import.md) |
 
 ```bash
 curl -H "Authorization: Bearer ts_…" "https://tillsplit.example.com/api/v1/kraftstoff?seit=2026-11-01"

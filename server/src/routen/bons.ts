@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import fsp from "node:fs/promises";
 import path from "node:path";
 import type { FastifyInstance, FastifyRequest } from "fastify";
@@ -20,43 +19,17 @@ import {
   type AbgleichErgebnis,
 } from "../actual.js";
 import { httpFehler, zugriff } from "../auth.js";
-import { config } from "../config.js";
+import { bonAnlegen, type Bereich, type Vorgabe } from "../belegAnlegen.js";
 import { bonsHochgeladen } from "../benachrichtigungen.js";
 import { gegenpruefungAktualisieren } from "../gegenpruefung.js";
 import { sql } from "../db.js";
 import { t } from "../i18n.js";
-import { ablageVon, absoluterPfad, bonAblegen, dateiartErkennen, dateiLesen, dateiSchreiben, fuerAblageAufbereiten, mimeVon, sha256, vorschauBild } from "../dateien.js";
+import { ablageVon, absoluterPfad, bonAblegen, dateiLesen, vorschauBild } from "../dateien.js";
 import { bonKosten, kiEinstellung, kostenPruefen, waehrungMitKurs } from "../ki/index.js";
 import { CLAUDE_MODELLE, kostenSchaetzen } from "../ki/kosten.js";
 import { regelLernen } from "../regeln.js";
 import { duplikatPruefen, einreihen, haendlerFinden, sorteSaeubern } from "../verarbeitung.js";
 import { alsErstattungMarkieren, rueckgabeAnlegen, ursprungKandidaten, ursprungSetzen, ursprungSuchen } from "../erstattung.js";
-
-type Vorgabe = { zahlung?: "bar" | "karte"; konto?: string };
-
-/** Eine hochgeladene Datei als Bon anlegen; Dubletten (gleicher Inhalt im selben Haushalt) werden erkannt. */
-async function bonAnlegen(haushaltId: number, benutzerId: number, puffer: Buffer, dateiname: string | undefined, vorgabe: Vorgabe = {}): Promise<{ id: number; doppelt: boolean }> {
-  const art = dateiartErkennen(puffer);
-  if (!art) throw new Error(t("{datei}: Dateityp wird nicht unterstützt (Foto, Screenshot oder PDF)", { datei: dateiname ?? t("Datei") }));
-
-  const hash = sha256(puffer);
-  const [vorhanden] = await sql<{ id: number }[]>`select id from bons where haushalt_id = ${haushaltId} and datei_sha256 = ${hash}`;
-  if (vorhanden) return { id: vorhanden.id, doppelt: true };
-
-  const aufbereitet = await fuerAblageAufbereiten(puffer, art);
-  // ist Verschlüsselung eingeschaltet, liegt die Datei schon im Eingang verschlüsselt
-  const { verschluesseln } = await ablageVon(haushaltId);
-  const relativ = `eingang/${crypto.randomUUID()}.${aufbereitet.art === "pdf" ? "pdf" : "jpg"}${verschluesseln ? ".enc" : ""}`;
-  await dateiSchreiben(absoluterPfad(relativ, config.eingangVerzeichnis), aufbereitet.puffer, verschluesseln);
-
-  const [bon] = await sql<{ id: number }[]>`
-    insert into bons (haushalt_id, hochgeladen_von, verschluesselt, datei_pfad, datei_mime, datei_sha256, datei_name, zahlung, zahlung_quelle, actual_konto_id, konto_quelle)
-    values (${haushaltId}, ${benutzerId}, ${verschluesseln}, ${relativ}, ${mimeVon[aufbereitet.art]}, ${hash}, ${(dateiname ?? "").slice(0, 200) || null},
-            ${vorgabe.zahlung ?? "unbekannt"}, ${vorgabe.zahlung ? "hand" : "ki"},
-            ${vorgabe.konto ?? null}, ${vorgabe.konto ? "hand" : null}) returning id`;
-  einreihen(bon.id);
-  return { id: bon.id, doppelt: false };
-}
 
 type PositionEingabe = {
   id?: number;
@@ -144,11 +117,12 @@ export async function bonRouten(app: FastifyInstance) {
     return antwort.redirect(ids.length === 1 ? `/bons/${ids[0]}` : "/bons", 303);
   });
 
-  app.get<{ Querystring: { status?: string; suche?: string; seite?: string; von?: string; bis?: string } }>("/api/bons", async (req) => {
+  app.get<{ Querystring: { status?: string; suche?: string; seite?: string; von?: string; bis?: string; bereich?: string } }>("/api/bons", async (req) => {
     const h = zugriff(req);
     const alle = req.nutzer!.rechte!.bons_sehen;
     const seite = Math.max(1, Math.min(10_000, Number(req.query.seite) || 1));
     const status = req.query.status || null;
+    const bereich = req.query.bereich === "privat" || req.query.bereich === "gewerbe" ? req.query.bereich : null;
     // Zeitraum nach Bon-Datum (Bons ohne Datum fallen bei gesetztem Zeitraum heraus)
     const datumOk = (d?: string) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null);
     const von = datumOk(req.query.von);
@@ -158,7 +132,7 @@ export async function bonRouten(app: FastifyInstance) {
     const zeilen = await sql`
       select b.id, b.status, b.fehler, to_char(b.datum, 'YYYY-MM-DD') as datum, b.uhrzeit, b.summe_cent,
              b.datei_mime, left(b.datei_sha256, 16) as datei_version, b.gegenpruefung, b.erstellt_am, h.name as haendler, b.zahlung, b.karte_endziffern, b.abgleich_hinweis,
-             u.name as hochgeladen_von, b.dublette_von, b.sammel, b.erstattung, b.erstattung_von,
+             u.name as hochgeladen_von, b.dublette_von, b.sammel, b.erstattung, b.erstattung_von, b.bereich,
              count(p.id)::int as anzahl_positionen,
              count(p.id) filter (where p.gruppe_id is null)::int as ohne_gruppe,
              count(p.id) filter (where p.unsicher)::int as unsicher,
@@ -171,6 +145,7 @@ export async function bonRouten(app: FastifyInstance) {
        where b.haushalt_id = ${h}
          and (${alle} or b.hochgeladen_von = ${req.nutzer!.id})
          and (${status}::text is null or b.status = ${status})
+         and (${bereich}::text is null or b.bereich = ${bereich})
          and (${von}::date is null or b.datum >= ${von}::date)
          and (${bis}::date is null or b.datum <= ${bis}::date)
          and (${suche}::text is null or h.name ilike ${suche} or exists (
@@ -193,7 +168,7 @@ export async function bonRouten(app: FastifyInstance) {
              b.zahlung, b.zahlung_quelle, b.karte_endziffern, b.actual_konto_id, b.konto_quelle,
              b.abgleich_hinweis, b.abgleich_am, u.name as hochgeladen_von,
              b.ki_eingabe_tokens, b.ki_ausgabe_tokens, b.ki_cache_tokens, b.ki_kosten_usd::float as ki_kosten_usd, b.ki_sekunden::float as ki_sekunden,
-             b.ki_summe_passt, b.dublette_von, b.sammel, b.erstattung, b.erstattung_von, b.bestellnummer
+             b.ki_summe_passt, b.dublette_von, b.sammel, b.erstattung, b.erstattung_von, b.bestellnummer, b.bereich
         from bons b left join haendler h on h.id = b.haendler_id left join benutzer u on u.id = b.hochgeladen_von
        where b.id = ${id} and b.haushalt_id = ${h}`;
     // Erstattung: der gekaufte Bon bzw. – solange keiner verknüpft ist – die möglichen Käufe zur Auswahl
@@ -293,7 +268,7 @@ export async function bonRouten(app: FastifyInstance) {
     Params: { id: string };
     Body: {
       haendler: string; datum: string | null; summe_cent: number | null; notiz: string | null; positionen: PositionEingabe[];
-      zahlung?: "bar" | "karte" | "unbekannt"; actual_konto_id?: string | null;
+      zahlung?: "bar" | "karte" | "unbekannt"; actual_konto_id?: string | null; bereich?: Bereich;
     };
   }>("/api/bons/:id", async (req) => {
     const id = idVon(req.params.id);
@@ -303,6 +278,7 @@ export async function bonRouten(app: FastifyInstance) {
     const datum = req.body.datum && /^\d{4}-\d{2}-\d{2}$/.test(req.body.datum) ? req.body.datum : null;
     const summe_cent = Number.isFinite(req.body.summe_cent) ? Math.round(req.body.summe_cent!) : null;
     if (req.body.zahlung && !["bar", "karte", "unbekannt"].includes(req.body.zahlung)) throw httpFehler(400, "Ungültige Zahlart");
+    if (req.body.bereich && !["privat", "gewerbe"].includes(req.body.bereich)) throw httpFehler(400, "Ungültiger Bereich");
 
     // nur Gruppen des eigenen Haushalts zulassen
     const erlaubteGruppen = new Set((await sql<{ id: number }[]>`select id from gruppen where haushalt_id = ${h}`).map((g) => g.id));
@@ -358,7 +334,7 @@ export async function bonRouten(app: FastifyInstance) {
       await tx`
         update bons set haendler_id = ${haendlerId}, datum = ${datum}, summe_cent = ${summe_cent}, notiz = ${notiz == null ? null : text(notiz, 1000)},
                zahlung = ${zahlung}, zahlung_quelle = ${zahlungQuelle},
-               actual_konto_id = ${konto}, konto_quelle = ${kontoQuelle},
+               actual_konto_id = ${konto}, konto_quelle = ${kontoQuelle}, bereich = coalesce(${req.body.bereich ?? null}::text, bereich),
                status = case when status = 'gebucht' then 'gebucht' else 'geprueft' end, geaendert_am = now()
          where id = ${id} and haushalt_id = ${h}`;
     });

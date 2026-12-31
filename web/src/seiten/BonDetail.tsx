@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { api, NUR_TILLSPLIT, type AbgleichErgebnis, type Bon, type Gruppe, type Kandidat, type Konto, type Position, type Zahlung } from "../api";
+import { api, NUR_TILLSPLIT, type AbgleichErgebnis, type Bon, type Gruppe, type Kandidat, type Konto, type Position, type Zahlung, type Bereich } from "../api";
 import { Farbpunkt, Hinweis, KontoOptionen, StatusMarke, useDaten } from "../komponenten/Bausteine";
 import { GruppenWahl } from "../komponenten/GruppenWahl";
 import { PdfAnsicht } from "../komponenten/PdfAnsicht";
@@ -269,6 +269,7 @@ export function BonDetail() {
   const [tag, setTag] = useState("");
   const [summeText, setSummeText] = useState("");
   const [notiz, setNotiz] = useState("");
+  const [bereich, setBereich] = useState<Bereich>("privat");
   const [zeilen, setZeilen] = useState<Zeile[]>([]);
   const [geaendert, setGeaendert] = useState(false);
   const [speichert, setSpeichert] = useState(false);
@@ -282,6 +283,7 @@ export function BonDetail() {
     setTag(bon.datum ?? "");
     setSummeText(centAlsText(bon.summe_cent));
     setNotiz(bon.notiz ?? "");
+    setBereich(bon.bereich);
     setZeilen(bon.positionen.map(zeileAus));
     setGeaendert(false);
     // gerade aus einer Rückgabe angelegt: Ergebnis des Abgleichs einmal anzeigen
@@ -349,6 +351,7 @@ export function BonDetail() {
         datum: tag || null,
         summe_cent: summeCent,
         notiz: notiz || null,
+        bereich,
         zahlung,
         actual_konto_id: konto || null,
         positionen: zeilen.map(({ schluessel: _s, betragText: _b, ...p }) => p),
@@ -729,6 +732,14 @@ export function BonDetail() {
                   </div>
                 </div>
               </section>
+
+              <label className="block text-xs text-text-2">
+                {t("Bereich")}
+                <select className="eingabe mt-1" value={bereich} onChange={(e) => (setBereich(e.target.value as Bereich), setGeaendert(true))}>
+                  <option value="privat">{t("Privat")}</option>
+                  <option value="gewerbe">{t("Gewerbe")}</option>
+                </select>
+              </label>
 
               <label className="block text-xs text-text-2">
                 {t("Notiz")}

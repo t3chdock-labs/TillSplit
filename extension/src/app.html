@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amazon-Rechnungen für TillSplit</title>
+    <link rel="icon" href="../icons/icon-48.png" />
+    <link rel="stylesheet" href="app.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>Amazon-Rechnungen für TillSplit</h1>
+      <div id="message" class="notice" role="alert" hidden></div>
+
+      <details id="settings" class="card">
+        <summary>Verbindung zu TillSplit <span id="connection" class="muted"></span></summary>
+        <form id="settings-form">
+          <label>Adresse von TillSplit
+            <input id="address" type="text" inputmode="url" placeholder="https://tillsplit.example.com" autocomplete="off" required />
+          </label>
+          <label>Zugang (Token)
+            <input id="token" type="password" placeholder="ts_…" autocomplete="off" />
+          </label>
+          <p class="muted">In TillSplit unter „Mein Konto → Apps verbinden“ einen Zugang der Art „Nur Belege importieren“ anlegen. Er wird nur in diesem Browserprofil gespeichert.</p>
+          <div class="row">
+            <button class="primary">Speichern und testen</button>
+            <button id="forget" type="button">Zugang entfernen</button>
+          </div>
+          <p id="settings-result" role="status"></p>
+        </form>
+      </details>
+
+      <form id="start" class="card">
+        <h2>1. Zeitraum</h2>
+        <div class="row">
+          <label>Von <input id="from" type="date" required /></label>
+          <label>Bis <input id="to" type="date" required /></label>
+          <button class="primary">Rechnungen sammeln</button>
+        </div>
+        <p class="muted">Du musst bei amazon.de angemeldet sein. Die Erweiterung liest dort nur und wartet zwischen den Seiten 3 bis 6 Sekunden.</p>
+      </form>
+
+      <section id="progress" class="card" hidden>
+        <h2 id="progress-title">Rechnungen werden gesammelt</h2>
+        <p id="progress-text" role="status"></p>
+        <progress id="progress-bar"></progress>
+        <div id="attention" class="notice warn" role="alert" hidden>
+          <p id="attention-text"></p>
+          <div class="row">
+            <button id="show-tab" type="button">Amazon-Tab zeigen</button>
+            <button id="resume" type="button" class="primary">Erledigt, weiter</button>
+          </div>
+        </div>
+        <button id="cancel" type="button">Abbrechen</button>
+      </section>
+
+      <section id="review" class="card" hidden>
+        <h2>2. Auswählen</h2>
+        <p id="summary"></p>
+        <div class="row">
+          <button id="select-all" type="button">Alle auswählen</button>
+          <button id="select-none" type="button">Keine</button>
+          <label>Alle markieren als
+            <select id="area-all"><option value="">…</option><option value="privat">Privat</option><option value="gewerbe">Gewerbe</option></select>
+          </label>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th></th><th>Datum</th><th>Bestellung</th><th>Verkäufer</th><th>Beleg</th><th class="num">Bestellsumme</th><th>Bereich</th></tr></thead>
+            <tbody id="invoices"></tbody>
+          </table>
+        </div>
+        <label>Buchen in Actual
+          <select id="actual-mode">
+            <option value="auto">Nur Bestellungen der letzten 60 Tage</option>
+            <option value="always">Alle</option>
+            <option value="never">Keine (nur in TillSplit erfassen)</option>
+          </select>
+        </label>
+        <label class="check"><input id="dry-run" type="checkbox" checked /> Probelauf: nichts hochladen, nur den Bericht zeigen</label>
+        <button id="upload" type="button" class="primary"></button>
+      </section>
+
+      <section id="report" class="card" hidden>
+        <h2>3. Ergebnis</h2>
+        <div id="counts" class="counts"></div>
+        <div id="lists"></div>
+      </section>
+    </main>
+  </body>
+</html>

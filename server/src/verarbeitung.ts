@@ -239,7 +239,9 @@ async function bonVerarbeiten(bonId: number, anbieter?: KiAnbieter, zwischenspei
           status = 'erkannt', haendler_id = ${haendlerId}, filiale = ${ergebnis.filiale}, datum = ${datum},
           uhrzeit = ${ergebnis.uhrzeit}, summe_cent = ${summeCent}, zahlart = ${ergebnis.zahlart},
           zahlung = ${zahlung}, karte_endziffern = ${endziffern}, actual_konto_id = ${konto}, konto_quelle = ${kontoQuelle},
-          erstattung = ${ergebnis.erstattung}, bestellnummer = ${ergebnis.bestellnummer},
+          erstattung = ${ergebnis.erstattung}, 
+          -- aus dem Beleg-Import bekannte Bestellnummer hat Vorrang vor der gelesenen
+          bestellnummer = coalesce((select i.bestellnummer from beleg_importe i where i.bon_id = ${bonId} order by i.id limit 1), ${ergebnis.bestellnummer}),
           ki_anbieter = ${genutzt}, ki_modell = ${modell}, ki_rohdaten = ${tx.json(ergebnis as never)},
           ki_eingabe_tokens = ${verbrauch.eingabe + verbrauch.cacheGeschrieben}, ki_ausgabe_tokens = ${verbrauch.ausgabe},
           ki_cache_tokens = ${verbrauch.cacheGelesen}, ki_sekunden = ${sekunden}, ki_summe_passt = ${summePasst(ergebnis)},

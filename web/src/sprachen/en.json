@@ -922,9 +922,7 @@
   "Leer lassen sucht nach Openbank und Zinia. Trag hier ein, was in deinem Kontoauszug bei der Kartenabbuchung steht – nicht nur „Amazon“, das passt auch auf normale Amazon-Lastschriften. Wichtig: Die Karte muss den vollen Betrag abbuchen – bei Teilzahlung passt die Summe nie.": "Leave empty to search for Openbank and Zinia. Enter what your bank statement shows for the card debit – not just \"Amazon\", which also matches ordinary Amazon direct debits. Important: the card must debit the full amount – with partial payment the total never matches.",
   "Ohne Actual (nur TillSplit)": "Without Actual (TillSplit only)",
   "Ohne Actual – dieser Bon wird nur in TillSplit erfasst und nicht in Actual gebucht.": "Without Actual – this receipt is only recorded in TillSplit and not booked in Actual.",
-  "Zugang „{name}“ widerrufen? Die App kann danach nichts mehr abrufen.": "Revoke access \"{name}\"? The app will no longer be able to fetch anything.",
   "Apps verbinden": "Connect apps",
-  "Ein Zugang erlaubt einer anderen App (z. B. einem Fahrtenbuch), Daten dieses Haushalts zu lesen – nie zu ändern. Er gilt, bis du ihn widerrufst.": "An access lets another app (e.g. a mileage log) read data of this household – never change it. It is valid until you revoke it.",
   "Zugang angelegt – scanne den QR-Code in der App. Der Zugang wird nur jetzt angezeigt.": "Access created – scan the QR code in the app. The access is only shown now.",
   "QR-Code für die App": "QR code for the app",
   "Ohne QR-Code: Adresse und Zugang von Hand in die App kopieren": "Without QR code: copy address and access into the app by hand",
@@ -951,5 +949,17 @@
   "Schlüssel entfernt.": "Key removed.",
   "Hier entfernen": "Remove here",
   "Wird geprüft …": "Checking …",
-  "Prüfen und speichern": "Check and save"
+  "Prüfen und speichern": "Check and save",
+  "Zugang „{name}“ widerrufen? Die App hat danach keinen Zugriff mehr.": "Revoke access \"{name}\"? The app will no longer have any access.",
+  "Ein Zugang gilt für diesen Haushalt, bis du ihn widerrufst. „Nur lesen“ ist für Apps wie ein Fahrtenbuch. „Nur Belege importieren“ kann neue Belege hochladen (z. B. die Browser-Erweiterung für Amazon-Rechnungen), aber keine Bons oder Finanzen lesen.": "An access is valid for this household until you revoke it. \"Read only\" is for apps such as a mileage log. \"Import receipts only\" can upload new receipts (e.g. the browser extension for Amazon invoices) but cannot read receipts or finances.",
+  "nur Import": "import only",
+  "Art des Zugangs": "Type of access",
+  "Nur lesen": "Read only",
+  "Nur Belege importieren": "Import receipts only",
+  "Privat und Gewerbe": "Private and business",
+  "Nur Privat": "Private only",
+  "Nur Gewerbe": "Business only",
+  "Bereich": "Area",
+  "Privat": "Private",
+  "Gewerbe": "Business"
 }
