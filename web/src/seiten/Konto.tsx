@@ -123,17 +123,17 @@ function Codes({ codes, onFertig }: { codes: string[]; onFertig: () => void }) {
 }
 
 type ApiZugang = {
-  id: number; name: string; anfang: string; finanzen: boolean; haushalt: string; dieser_haushalt: boolean;
+  id: number; name: string; anfang: string; finanzen: boolean; art: "lesen" | "import"; haushalt: string; dieser_haushalt: boolean;
   erstellt_am: string; zuletzt_am: string | null; zuletzt_ip: string | null;
 };
 
 const zeitpunkt = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" }) : null);
 
-/** Lese-Zugänge für Fremd-Apps (z. B. ein Fahrtenbuch): anlegen, einmal anzeigen (mit QR-Code), widerrufen */
+/** Zugänge für Fremd-Apps (lesen, z. B. ein Fahrtenbuch, oder nur Belege importieren): anlegen, einmal anzeigen (mit QR-Code), widerrufen */
 function ApiZugaenge() {
   const darfFinanzen = useSitzung().darf("finanzen_sehen");
   const { daten, neuLaden } = useDaten<ApiZugang[]>("/api/api-tokens");
-  const [neu, setNeu] = useState({ name: "", finanzen: false });
+  const [neu, setNeu] = useState<{ name: string; finanzen: boolean; art: "lesen" | "import" }>({ name: "", finanzen: false, art: "lesen" });
   const [angelegt, setAngelegt] = useState<{ token: string; url: string; qr: string } | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
   const [arbeitet, setArbeitet] = useState(false);
@@ -144,7 +144,7 @@ function ApiZugaenge() {
     setArbeitet(true);
     try {
       setAngelegt(await api.post<{ token: string; url: string; qr: string }>("/api/api-tokens", neu));
-      setNeu({ name: "", finanzen: false });
+      setNeu({ name: "", finanzen: false, art: "lesen" });
       neuLaden();
     } catch (x) {
       setFehler((x as Error).message);
@@ -153,7 +153,7 @@ function ApiZugaenge() {
     }
   };
   const widerrufen = async (z: ApiZugang) => {
-    if (!window.confirm(t("Zugang „{name}“ widerrufen? Die App kann danach nichts mehr abrufen.", { name: z.name }))) return;
+    if (!window.confirm(t("Zugang „{name}“ widerrufen? Die App hat danach keinen Zugriff mehr.", { name: z.name }))) return;
     setFehler(null);
     try {
       await api.delete(`/api/api-tokens/${z.id}`);
@@ -168,7 +168,7 @@ function ApiZugaenge() {
       <div>
         <h2 className="font-semibold">{t("Apps verbinden")}</h2>
         <p className="mt-1 text-sm text-text-2">
-          {t("Ein Zugang erlaubt einer anderen App (z. B. einem Fahrtenbuch), Daten dieses Haushalts zu lesen – nie zu ändern. Er gilt, bis du ihn widerrufst.")}
+          {t("Ein Zugang gilt für diesen Haushalt, bis du ihn widerrufst. „Nur lesen“ ist für Apps wie ein Fahrtenbuch. „Nur Belege importieren“ kann neue Belege hochladen (z. B. die Browser-Erweiterung für Amazon-Rechnungen), aber keine Bons oder Finanzen lesen.")}
         </p>
       </div>
       {fehler && <Hinweis art="fehler">{fehler}</Hinweis>}
@@ -202,6 +202,7 @@ function ApiZugaenge() {
                 <div className="font-medium">
                   {z.name}
                   {z.finanzen && <span className="ml-2 rounded-full bg-akzent-hell px-2 py-0.5 text-[11px] text-akzent">{t("mit Finanzdaten")}</span>}
+                  {z.art === "import" && <span className="ml-2 rounded-full bg-akzent-hell px-2 py-0.5 text-[11px] text-akzent">{t("nur Import")}</span>}
                   {!z.dieser_haushalt && <span className="ml-2 text-xs font-normal text-text-3">· {z.haushalt}</span>}
                 </div>
                 <div className="text-xs text-text-3">
@@ -223,7 +224,11 @@ function ApiZugaenge() {
           value={neu.name}
           onChange={(e) => setNeu({ ...neu, name: e.target.value })}
         />
-        {darfFinanzen && (
+        <select className="eingabe w-auto" value={neu.art} onChange={(e) => setNeu({ ...neu, art: e.target.value as "lesen" | "import" })} aria-label={t("Art des Zugangs")}>
+          <option value="lesen">{t("Nur lesen")}</option>
+          <option value="import">{t("Nur Belege importieren")}</option>
+        </select>
+        {darfFinanzen && neu.art === "lesen" && (
           <label className="flex cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" checked={neu.finanzen} onChange={(e) => setNeu({ ...neu, finanzen: e.target.checked })} />
             {t("Auch Finanzdaten aus Actual lesen")}

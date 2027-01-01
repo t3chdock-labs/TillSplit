@@ -1,4 +1,5 @@
 import { actualEinstellung, kontoZurKarte } from "./actual.js";
+import { ohneBestelluebersicht } from "./rechnungsseiten.js";
 import { config } from "./config.js";
 import { bonsGelesen } from "./benachrichtigungen.js";
 import { bekannteHaendler, bewerten, textFuerPruefung } from "./gegenpruefung.js";
@@ -145,9 +146,11 @@ async function bonVerarbeiten(bonId: number, anbieter?: KiAnbieter, zwischenspei
   try {
     const ablage = await ablageVon(h);
     const puffer = await dateiLesen(absoluterPfad(bon.datei_pfad, ablage));
+    // vorangestellte Bestellübersicht nicht mitlesen; die abgelegte Datei bleibt unverändert
+    const gekuerzt = bon.datei_mime === "application/pdf" ? await ohneBestelluebersicht(puffer) : null;
     const eingabe: KiEingabe =
       bon.datei_mime === "application/pdf"
-        ? { art: "pdf", pdf: puffer }
+        ? { art: "pdf", pdf: gekuerzt?.pdf ?? puffer }
         : { art: "bilder", bilder: await fuerKiZerlegen(puffer), original: puffer };
 
     const untergruppen = await untergruppenLaden(h);
@@ -231,6 +234,9 @@ async function bonVerarbeiten(bonId: number, anbieter?: KiAnbieter, zwischenspei
     }
 
 
+    const hinweisSeiten = gekuerzt
+      ? t("Vorangestellte Bestellübersicht nicht erfasst (Seite 1) – sie gehört zu einem anderen Verkäufer derselben Bestellung.|Vorangestellte Bestellübersicht nicht erfasst (Seiten 1–{n}) – sie gehört zu einem anderen Verkäufer derselben Bestellung.", { n: gekuerzt.weggelassen })
+      : null;
     await sql.begin(async (tx) => {
       await tx`delete from positionen where bon_id = ${bonId}`;
       if (positionen.length) await tx`insert into positionen ${tx(positionen)}`;
@@ -239,7 +245,10 @@ async function bonVerarbeiten(bonId: number, anbieter?: KiAnbieter, zwischenspei
           status = 'erkannt', haendler_id = ${haendlerId}, filiale = ${ergebnis.filiale}, datum = ${datum},
           uhrzeit = ${ergebnis.uhrzeit}, summe_cent = ${summeCent}, zahlart = ${ergebnis.zahlart},
           zahlung = ${zahlung}, karte_endziffern = ${endziffern}, actual_konto_id = ${konto}, konto_quelle = ${kontoQuelle},
-          erstattung = ${ergebnis.erstattung}, bestellnummer = ${ergebnis.bestellnummer},
+          notiz = coalesce(nullif(notiz, ''), ${hinweisSeiten}),
+          erstattung = ${ergebnis.erstattung},
+          -- aus dem Beleg-Import bekannte Bestellnummer hat Vorrang vor der gelesenen
+          bestellnummer = coalesce((select i.bestellnummer from beleg_importe i where i.bon_id = ${bonId} order by i.id limit 1), ${ergebnis.bestellnummer}),
           ki_anbieter = ${genutzt}, ki_modell = ${modell}, ki_rohdaten = ${tx.json(ergebnis as never)},
           ki_eingabe_tokens = ${verbrauch.eingabe + verbrauch.cacheGeschrieben}, ki_ausgabe_tokens = ${verbrauch.ausgabe},
           ki_cache_tokens = ${verbrauch.cacheGelesen}, ki_sekunden = ${sekunden}, ki_summe_passt = ${summePasst(ergebnis)},

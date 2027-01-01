@@ -23,6 +23,7 @@ import { benachrichtigungRouten } from "./routen/benachrichtigungen.js";
 import { claudeSchluesselLaden } from "./ki/schluessel.js";
 import { apiTokenRouten } from "./apiTokens.js";
 import { v1Routen } from "./routen/v1.js";
+import { belegImportRouten } from "./routen/belegImport.js";
 import { benachrichtigungenPlanen } from "./benachrichtigungen.js";
 import { waehrungMitKurs } from "./ki/index.js";
 import { kurseAktualisieren } from "./kurse.js";
@@ -93,7 +94,7 @@ app.addHook("onSend", async (req, antwort, nutzlast) => {
 // Öffentliche Angaben für Fußzeile und Anmeldeseite
 const nurHttp = (url?: string) => (url && /^https?:\/\//.test(url) ? url : null);
 app.get("/api/info", async () => ({
-  version: "0.1.7",
+  version: "0.2.0",
   lizenz: "AGPL-3.0",
   quellcode: nurHttp(config.quellcodeUrl),
   spenden: nurHttp(config.spendenUrl),
@@ -127,9 +128,10 @@ await app.register(adminRouten);
 await app.register(einrichtungRouten);
 await app.register(statistikRouten);
 await app.register(benachrichtigungRouten);
-// API für Fremd-Apps (nur Bearer-Token, nur lesend) und die Verwaltung der Tokens
+// API für Fremd-Apps (nur Bearer-Token; lesen bzw. Belege importieren) und die Verwaltung der Tokens
 await app.register(apiTokenRouten);
 await app.register(v1Routen);
+await app.register(belegImportRouten);
 
 // --- Oberfläche (gebaute PWA) ---
 if (fs.existsSync(config.webVerzeichnis)) {

@@ -1,4 +1,4 @@
-# TillSplit 0.1.7
+# TillSplit 0.2.0
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](LICENSE)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/tamperold)
@@ -39,11 +39,11 @@ Original files are stored as `<RECEIPT_DIR>/<year>/<month>/<date>_<store>_<total
 Ready-made images for amd64 and arm64:
 
 ```bash
-docker pull t3chdocklabs/tillsplit:0.1.7        # Docker Hub
-docker pull ghcr.io/t3chdock-labs/tillsplit:0.1.7  # GitHub Container Registry
+docker pull t3chdocklabs/tillsplit:0.2.0        # Docker Hub
+docker pull ghcr.io/t3chdock-labs/tillsplit:0.2.0  # GitHub Container Registry
 ```
 
-Or build it yourself: `docker build -t tillsplit:0.1.7 .` (with several nodes, push it to your registry).
+Or build it yourself: `docker build -t tillsplit:0.2.0 .` (with several nodes, push it to your registry).
 
 ### 2. Create secrets
 
@@ -165,7 +165,7 @@ In the *Admin area → Backups*: schedule (manual, every 6/12 hours, daily, week
 
 ```bash
 # 1. decrypt (in the TillSplit container or with Node on the host)
-docker run --rm -i -e BACKUP_PASSWORD='…' -v "$PWD:/b" t3chdocklabs/tillsplit:0.1.7 \
+docker run --rm -i -e BACKUP_PASSWORD='…' -v "$PWD:/b" t3chdocklabs/tillsplit:0.2.0 \
   node dist/werkzeuge/backup-entschluesseln.js /b/tillsplit-….tar.gz.enc > backup.tar.gz
 # 2. unpack: datenbank.dump, schluessel.txt, info.json and the receipt folders (data/bons/…)
 tar -xzf backup.tar.gz
@@ -212,9 +212,9 @@ grant select on v_positionen, bons, positionen, gruppen, haendler to grafana;
 
 ## API for other apps
 
-Other apps (e.g. a mileage log) can **read** a household's data, never change it. Create an access under *My account → Connect apps*: enter a name, optionally "Also read financial data from Actual", then scan the QR code in the app (contains `{"typ":"tillsplit-api","url":…,"token":…}`) or copy address and access. The access is shown only once; only its hash is stored. It works for you and the current household, with at most your permissions, until you revoke it; "last used" is shown in the list, creating, revoking and access are written to the audit log.
+Other apps (e.g. a mileage log) can **read** a household's data or – with a separate access of type "Import receipts only" – **upload** new receipts without reading anything (e.g. the browser extension for [Amazon invoices](docs/amazon-import.md), German). Create an access under *My account → Connect apps*: enter a name, optionally "Also read financial data from Actual", then scan the QR code in the app (contains `{"typ":"tillsplit-api","url":…,"token":…}`) or copy address and access. The access is shown only once; only its hash is stored. It works for you and the current household, with at most your permissions, until you revoke it; "last used" is shown in the list, creating, revoking and access are written to the audit log.
 
-Authentication only via the header `Authorization: Bearer ts_…` (no cookies), `GET` only, at most 120 requests per minute and access.
+Authentication only via the header `Authorization: Bearer ts_…` (no cookies), `GET` only (except for the import), at most 120 requests per minute and access.
 
 | Route | Permission | Content |
 |---|---|---|
@@ -222,6 +222,7 @@ Authentication only via the header `Authorization: Bearer ts_…` (no cookies), 
 | `GET /api/v1/kraftstoff?seit=YYYY-MM-DD[&bis=…]` | view receipts | Fuel items (subgroup "Tanken"/"Fuel" or fuel in the name, quantity in litres), by date and time: `{bon_id, position_id, datum, uhrzeit, haendler, filiale, name, kraftstoff, liter, betrag_cent, preis_pro_liter, status}` – `kraftstoff`: diesel, super, e10, lpg or null |
 | `GET /api/v1/actual/kategorien` | financial data | Expense categories of all booking budgets, without hidden ones: `{id, name, gruppe, budget_id, budget}` |
 | `GET /api/v1/actual/buchungen?kategorien=<id>,<id>&seit=…[&bis=…]` | financial data | Transactions of these categories (at most 400 days): `{id, datum, betrag_cent, empfaenger, notiz, kategorie_id, kategorie, konto, budget_id, bon_id, bon_ids}` – split transactions as single parts, without transfers; negative = expense; `bon_id`: TillSplit receipt the transaction comes from |
+| `POST /api/v1/belege` | import access only | Upload a PDF receipt, see [docs/amazon-import.md](docs/amazon-import.md) |
 
 ```bash
 curl -H "Authorization: Bearer ts_…" "https://tillsplit.example.com/api/v1/kraftstoff?seit=2026-11-01"

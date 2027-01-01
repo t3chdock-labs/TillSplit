@@ -5,6 +5,17 @@
 Alle wichtigen Änderungen an TillSplit. Die Versionen folgen [Semantic Versioning](https://semver.org/lang/de/);
 Docker-Images: `t3chdocklabs/tillsplit:<version>` und `ghcr.io/t3chdock-labs/tillsplit:<version>`.
 
+## [0.2.0] – 2027-01-01
+
+### Neu
+- **Amazon-Rechnungen importieren:** Browser-Erweiterung (Ordner `extension/`), die auf Knopfdruck Rechnungen von amazon.de
+  sammelt und hochlädt, siehe `docs/amazon-import.md`. Dazu die Route `POST /api/v1/belege` und Zugänge der Art
+  „Nur Belege importieren“, die nichts lesen können.
+- **Privat oder Gewerbe** je Bon, mit Filter in der Bon-Liste.
+
+### Behoben
+- Amazon-Rechnungen mit vorangestellter Bestellübersicht: Der Artikel des anderen Verkäufers wird nicht mehr mitgelesen.
+
 ## [0.1.7] – 2026-12-04
 
 ### Neu
@@ -117,6 +128,7 @@ Docker-Images: `t3chdocklabs/tillsplit:<version>` und `ghcr.io/t3chdock-labs/til
 
 Erste öffentliche Version.
 
+[0.2.0]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.7...v0.2.0
 [0.1.7]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.4...v0.1.5

@@ -5,6 +5,17 @@
 All notable changes to TillSplit. Versions follow [Semantic Versioning](https://semver.org/);
 Docker images: `t3chdocklabs/tillsplit:<version>` and `ghcr.io/t3chdock-labs/tillsplit:<version>`.
 
+## [0.2.0] – 2027-01-01
+
+### Added
+- **Import Amazon invoices:** browser extension (folder `extension/`) that collects invoices from amazon.de at the push of
+  a button and uploads them, see `docs/amazon-import.md`. Adds the route `POST /api/v1/belege` and accesses of type
+  "Import receipts only", which cannot read anything.
+- **Private or business** per receipt, with a filter in the receipt list.
+
+### Fixed
+- Amazon invoices with an order summary in front: the other seller's item is no longer read along.
+
 ## [0.1.7] – 2026-12-04
 
 ### Added
@@ -116,6 +127,7 @@ Docker images: `t3chdocklabs/tillsplit:<version>` and `ghcr.io/t3chdock-labs/til
 
 First public release.
 
+[0.2.0]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.7...v0.2.0
 [0.1.7]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/t3chdock-labs/TillSplit/compare/v0.1.4...v0.1.5

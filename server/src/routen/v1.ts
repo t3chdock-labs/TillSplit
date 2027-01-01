@@ -1,5 +1,5 @@
 /**
- * API für Fremd-Apps (z. B. ein Fahrtenbuch), nur lesend. Anmeldung ausschließlich per
+ * API für Fremd-Apps (z. B. ein Fahrtenbuch), nur lesend (Beleg-Import: belegImport.ts). Anmeldung ausschließlich per
  * „Authorization: Bearer ts_…“ (siehe apiTokens.ts); die Rechte des Tokens stehen in req.nutzer.
  */
 import fs from "node:fs";
@@ -48,10 +48,12 @@ const uhrzeitNormal = (u: string | null) => {
 
 export async function v1Routen(app: FastifyInstance) {
   app.get("/api/v1/info", begrenzt, async (req) => {
-    const h = zugriff(req, "bons_sehen");
+    // auch mit einem Import-Zugang erreichbar (Verbindung testen)
+    const h = zugriff(req);
     const n = req.nutzer!;
     const [haushalt] = await sql<{ name: string }[]>`select name from haushalte where id = ${h}`;
-    const rechte = (["bons_sehen", "finanzen_sehen"] as const).filter((r) => n.rechte?.[r]);
+    const rechte: string[] = (["bons_sehen", "finanzen_sehen"] as const).filter((r) => n.rechte?.[r]);
+    if (n.apiArt === "import") rechte.push("belege_importieren");
     return {
       version: VERSION,
       haushalt: haushalt?.name ?? "",

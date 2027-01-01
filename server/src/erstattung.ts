@@ -154,10 +154,10 @@ export async function rueckgabeAnlegen(
   const [u] = await sql<{
     status: string; erstattung: boolean; datum: string | null; summe_cent: number | null; haendler_id: number | null; filiale: string | null;
     zahlart: string | null; zahlung: string; zahlung_quelle: string; karte_endziffern: string | null; actual_konto_id: string | null;
-    konto_quelle: string | null; bestellnummer: string | null; datei_pfad: string; datei_mime: string; datei_name: string | null;
+    konto_quelle: string | null; bestellnummer: string | null; bereich: string; datei_pfad: string; datei_mime: string; datei_name: string | null;
   }[]>`
     select status, erstattung, to_char(datum, 'YYYY-MM-DD') as datum, summe_cent, haendler_id, filiale, zahlart, zahlung, zahlung_quelle,
-           karte_endziffern, actual_konto_id, konto_quelle, bestellnummer, datei_pfad, datei_mime, datei_name
+           karte_endziffern, actual_konto_id, konto_quelle, bestellnummer, bereich, datei_pfad, datei_mime, datei_name
       from bons where id = ${ursprungId} and haushalt_id = ${haushaltId}`;
   if (!u) throw new Error(t("Bon nicht gefunden"));
   if (u.erstattung) throw new Error(t("Der Bon ist selbst eine Erstattung"));
@@ -202,10 +202,10 @@ export async function rueckgabeAnlegen(
     const [neu] = await tx<{ id: number }[]>`
       insert into bons (haushalt_id, hochgeladen_von, verschluesselt, datei_pfad, datei_mime, datei_sha256, datei_name, status,
                         haendler_id, filiale, datum, summe_cent, zahlart, zahlung, zahlung_quelle, karte_endziffern,
-                        actual_konto_id, konto_quelle, bestellnummer, erstattung, erstattung_von, erstattung_fest, notiz)
+                        actual_konto_id, konto_quelle, bestellnummer, bereich, erstattung, erstattung_von, erstattung_fest, notiz)
       values (${haushaltId}, ${benutzerId}, ${ablage.verschluesseln}, ${relativ}, ${u.datei_mime}, ${kennung}, ${u.datei_name}, 'geprueft',
               ${u.haendler_id}, ${u.filiale}, ${datum}, ${summe}, ${u.zahlart}, ${u.zahlung}, ${u.zahlung_quelle}, ${u.karte_endziffern},
-              ${u.actual_konto_id}, ${u.konto_quelle}, ${u.bestellnummer}, true, ${ursprungId}, true,
+              ${u.actual_konto_id}, ${u.konto_quelle}, ${u.bestellnummer}, ${u.bereich}, true, ${ursprungId}, true,
               ${t("Rückgabe zu Bon {nr}", { nr: ursprungId })})
       returning id`;
     await tx`insert into positionen ${tx(zeilen.map((z) => ({ ...z, bon_id: neu.id })))}`;

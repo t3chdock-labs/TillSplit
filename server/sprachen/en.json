@@ -332,5 +332,15 @@
   "Kein Claude-API-Schlüssel hinterlegt": "No Claude API key stored",
   "Anthropic lehnt den Schlüssel ab": "Anthropic rejects the key",
   "Der Schlüssel hat keine Berechtigung für die API": "The key has no permission for the API",
-  "Anthropic ist gerade nicht erreichbar": "Anthropic is currently not reachable"
+  "Anthropic ist gerade nicht erreichbar": "Anthropic is currently not reachable",
+  "Dieser API-Zugang ist dafür nicht freigegeben": "This API access is not allowed to do that",
+  "Ungültiger Bereich": "Invalid area",
+  "Bitte genau eine Datei je Anfrage senden": "Please send exactly one file per request",
+  "Nur PDF-Dateien": "PDF files only",
+  "Feld quelle fehlt oder ist ungültig": "Field quelle is missing or invalid",
+  "Feld bestellnummer fehlt oder ist ungültig": "Field bestellnummer is missing or invalid",
+  "Feld bestelldatum ist ungültig (JJJJ-MM-TT)": "Field bestelldatum is invalid (YYYY-MM-DD)",
+  "Feld bestellung_cent ist ungültig": "Field bestellung_cent is invalid",
+  "Feld bereich muss privat oder gewerbe sein": "Field bereich must be privat or gewerbe",
+  "Vorangestellte Bestellübersicht nicht erfasst (Seite 1) – sie gehört zu einem anderen Verkäufer derselben Bestellung.|Vorangestellte Bestellübersicht nicht erfasst (Seiten 1–{n}) – sie gehört zu einem anderen Verkäufer derselben Bestellung.": "Order summary in front of the invoice not recorded (page 1) – it belongs to another seller of the same order.|Order summary in front of the invoice not recorded (pages 1–{n}) – it belongs to another seller of the same order."
 }

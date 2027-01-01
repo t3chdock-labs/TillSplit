@@ -71,6 +71,7 @@ export type BonListeneintrag = {
   ohne_gruppe?: number;
   /** Positionen, die die KI als unsicher gelesen markiert hat */
   unsicher?: number;
+  bereich?: Bereich;
   /** gehört zu einer Sammelbuchung (mehrere Bons, eine Abbuchung) */
   sammel?: boolean;
   /** Erstattung (Geld zurück, negative Beträge) und der Bon des Kaufs, falls verknüpft */
@@ -95,8 +96,12 @@ export type Position = {
   unsicher?: boolean;
 };
 
+/** Privat oder Gewerbe */
+export type Bereich = "privat" | "gewerbe";
+
 export type Bon = {
   id: number;
+  bereich: Bereich;
   status: BonStatus;
   fehler: string | null;
   datum: string | null;

@@ -42,6 +42,8 @@ export type Nutzer = {
   haushaltId: number | null;
   rechte: Rechte | null;
   sitzung: string; // token_hash
+  /** nur bei API-Tokens: Art des Zugangs */
+  apiArt?: "lesen" | "import";
 };
 
 declare module "fastify" {
@@ -198,16 +200,20 @@ export async function authRouten(app: FastifyInstance) {
     const pfad = req.routeOptions?.url ?? roh;
     if (!pfad.startsWith("/api/") && !roh.startsWith("/api/")) return;
 
-    // API für Fremd-Apps: nur Bearer-Token, nie Cookies; nur lesend
+    // API für Fremd-Apps: nur Bearer-Token, nie Cookies; lesend – außer dem Beleg-Import mit eigener Token-Art
     if (pfad.startsWith("/api/v1/") || roh.startsWith("/api/v1/")) {
-      if (req.method !== "GET" && req.method !== "HEAD") return antwort.code(405).send({ fehler: "Nur lesender Zugriff" });
+      const belegImport = req.method === "POST" && pfad === "/api/v1/belege";
+      if (!belegImport && req.method !== "GET" && req.method !== "HEAD") return antwort.code(405).send({ fehler: "Nur lesender Zugriff" });
       const tn = await tokenAnmelden(req);
       if (!tn) {
         return antwort.code(401).header("www-authenticate", 'Bearer realm="TillSplit"').send({ fehler: "API-Token fehlt oder ist ungültig" });
       }
+      if (belegImport !== (tn.art === "import") && pfad !== "/api/v1/info") {
+        return antwort.code(403).send({ fehler: "Dieser API-Zugang ist dafür nicht freigegeben" });
+      }
       req.nutzer = {
         id: tn.id, email: tn.email, name: tn.name, admin: false, passwortAendern: false, zweiFaktor: true,
-        haushaltId: tn.haushaltId, rechte: tn.rechte, sitzung: `api:${tn.tokenId}`,
+        haushaltId: tn.haushaltId, rechte: tn.rechte, sitzung: `api:${tn.tokenId}`, apiArt: tn.art,
       };
       return;
     }
