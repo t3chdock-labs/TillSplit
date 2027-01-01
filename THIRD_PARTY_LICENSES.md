@@ -42,12 +42,13 @@ TillSplit nutzt die folgenden Bibliotheken und Programme. Ihre Lizenztexte liege
 | @fastify/static | 10.1.8 | MIT | Server | https://github.com/fastify/fastify-static |
 | @hexagon/base64 | 1.1.28 | MIT | Server | https://github.com/hexagon/base64 |
 | @img/colour | 1.1.0 | MIT | Server | https://github.com/lovell/colour |
-| @img/sharp-win32-x64 | 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | Server | https://github.com/lovell/sharp |
+| @img/sharp-darwin-arm64 | 0.35.5 | Apache-2.0 | Server | https://github.com/lovell/sharp |
+| @img/sharp-libvips-darwin-arm64 | 1.3.4 | LGPL-3.0-or-later | Server | https://github.com/lovell/sharp-libvips |
 | @jlongster/sql.js | 1.6.7 | MIT | Server | http://github.com/sql-js/sql.js |
 | @levischuck/tiny-cbor | 0.2.11 | MIT | Server | https://github.com/levischuck/tiny-cbor |
 | @lukeed/ms | 2.0.2 | MIT | Server | lukeed/ms |
 | @napi-rs/canvas | 1.1.0 | MIT | Oberfläche | https://github.com/Brooooooklyn/canvas |
-| @napi-rs/canvas-win32-x64-msvc | 1.1.0 | MIT | Oberfläche | https://github.com/Brooooooklyn/canvas |
+| @napi-rs/canvas-darwin-arm64 | 1.1.0 | MIT | Oberfläche | https://github.com/Brooooooklyn/canvas |
 | @opentelemetry/api | 1.10.0 | Apache-2.0 | Server | open-telemetry/opentelemetry-js |
 | @peculiar/asn1-android | 2.11.1 | MIT | Server | https://github.com/PeculiarVentures/asn1-schema |
 | @peculiar/asn1-asym-key | 2.11.1 | MIT | Server | https://github.com/PeculiarVentures/asn1-schema |
