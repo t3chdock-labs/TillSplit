@@ -246,7 +246,7 @@ async function bonVerarbeiten(bonId: number, anbieter?: KiAnbieter, zwischenspei
           uhrzeit = ${ergebnis.uhrzeit}, summe_cent = ${summeCent}, zahlart = ${ergebnis.zahlart},
           zahlung = ${zahlung}, karte_endziffern = ${endziffern}, actual_konto_id = ${konto}, konto_quelle = ${kontoQuelle},
           notiz = coalesce(nullif(notiz, ''), ${hinweisSeiten}),
-          erstattung = ${ergebnis.erstattung}, 
+          erstattung = ${ergebnis.erstattung},
           -- aus dem Beleg-Import bekannte Bestellnummer hat Vorrang vor der gelesenen
           bestellnummer = coalesce((select i.bestellnummer from beleg_importe i where i.bon_id = ${bonId} order by i.id limit 1), ${ergebnis.bestellnummer}),
           ki_anbieter = ${genutzt}, ki_modell = ${modell}, ki_rohdaten = ${tx.json(ergebnis as never)},
