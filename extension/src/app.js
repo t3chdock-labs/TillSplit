@@ -1,4 +1,5 @@
 import { collect } from "./collector.js";
+import { readInvoiceAmount } from "./invoice-amount.js";
 import { normalizeAddress, testConnection, upload } from "./uploader.js";
 import { WorkTab } from "./work-tab.js";
 
@@ -145,6 +146,8 @@ $("start").addEventListener("submit", async (event) => {
         if (p.phase === "invoices") Object.assign($("progress-bar"), { max: p.orders, value: p.order - 1 });
       },
     });
+    $("progress-text").textContent = "Beträge werden aus den PDFs gelesen …";
+    for (const invoice of collected.invoices) invoice.amountCents = await readInvoiceAmount(invoice.bytes);
   } finally {
     await tab.close();
     run = null;
@@ -187,7 +190,9 @@ function showReview() {
     const row = el("tr", {},
       el("td", {}, checkbox), el("td", { textContent: day(invoice.date) }), el("td", { className: "nowrap" }, orderLink(invoice)),
       el("td", { textContent: invoice.seller ?? "nicht angegeben" }), el("td", {}, open, invoice.creditNote ? el("span", { className: "tag", textContent: "Gutschrift" }) : null),
-      el("td", { className: "num", textContent: euro(invoice.totalCents) }), el("td", {}, area));
+      el("td", { className: "num" }, invoice.amountCents == null ? "nicht erkannt" : euro(invoice.amountCents),
+        invoice.totalCents == null || invoice.totalCents === invoice.amountCents ? null : el("div", { className: "muted", textContent: `Bestellung: ${euro(invoice.totalCents)}` })),
+      el("td", {}, area));
     return { invoice, checkbox, area, row };
   });
   $("invoices").replaceChildren(...rows.map((r) => r.row));

@@ -33,6 +33,23 @@ export const signIn = page(`<form name="signIn" action="/ap/signin"><input id="a
 export const captcha = page(`<form action="/errors/validateCaptcha"><input id="captchacharacters"></form>`);
 export const emptyYear = page(`<span class="num-orders">0 Bestellungen</span><p>Du hast 2025 keine Bestellungen aufgegeben.</p>`);
 export const changedLayout = page(`<div class="brand-new-order-tile">Bestellung vom 3. November 2026, 19,99 €</div>`);
+/** Small readable PDF; pages: one array of text lines per page (only ASCII, "EUR" for the currency) */
+export function textPdf(pages) {
+  const objects = ["<< /Type /Catalog /Pages 2 0 R >>", `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_, i) => `${4 + 2 * i} 0 R`).join(" ")}] >>`, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"];
+  for (const [i, lines] of pages.entries()) {
+    const stream = lines.map((l, y) => `BT /F1 10 Tf 50 ${800 - 20 * y} Td (${l.replace(/[()\\]/g, "\\$&")}) Tj ET`).join("\n");
+    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + 2 * i} 0 R >>`, `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+  }
+  let out = "%PDF-1.4\n";
+  const offsets = objects.map((o, i) => {
+    const at = out.length;
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+    return at;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("")}trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, "latin1");
+}
 export const pdf = (content) => Buffer.from(`%PDF-1.4\n% ${content}\n%%EOF\n`);
 
 /** November 2026: 4 orders on two pages, plus one before and one after the period */

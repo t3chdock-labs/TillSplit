@@ -20,6 +20,8 @@ und lädt sie als PDF in TillSplit hoch. Chrome oder Edge ab Version 120.
 
 1. Im selben Browser bei amazon.de angemeldet sein, Zeitraum wählen, „Rechnungen sammeln“.
 2. Belege abwählen und als „Privat“ (Standard) oder „Gewerbe“ markieren. Ein Klick auf den Beleg zeigt das PDF.
+   Die Liste zeigt den Betrag der einzelnen Rechnung, gelesen aus dem PDF im Browser. Weicht die Bestellsumme ab, steht
+   sie klein darunter. Ist der Betrag nicht eindeutig, steht dort „nicht erkannt“. In TillSplit zählt, was TillSplit selbst liest.
 3. „Probelauf“ ist eingeschaltet: Es wird nichts hochgeladen. Für den echten Import das Häkchen entfernen.
 4. Der Bericht zeigt importierte, übersprungene, fehlerhafte Belege und Bestellungen ohne Rechnung, jeweils mit Link.
 
@@ -73,6 +75,11 @@ Antwort: `201 {"ergebnis":"neu","id":…}` oder `200 {"ergebnis":"vorhanden","id
 
 Die Erweiterung meldet dann einen Fehler statt „0 Rechnungen“. Anzupassen ist nur `extension/src/selectors.js`.
 Danach die Beispielseiten in `extension/test/fixtures/pages.js` nachziehen – nur mit erfundenen Daten.
+
+## PDF.js
+
+`extension/vendor/pdfjs/` ist eine unveränderte Kopie aus `pdfjs-dist` (Apache-2.0, Ordner `legacy/build`). Nach einem
+Versionswechsel in `extension/package.json` die zwei Dateien neu kopieren; ein Test prüft, ob sie übereinstimmen.
 
 ## Tests
 

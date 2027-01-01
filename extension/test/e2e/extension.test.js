@@ -20,6 +20,11 @@ const SHOTS = process.env.SCREENSHOT_DIR;
 let dir, tillsplit, info, context, app, amazon, proxy;
 const amazonLog = [];
 let state = {};
+// two invoices of one order with their own amounts; the other PDFs are not readable on purpose
+const AMOUNTS = {
+  [F.uuid(51)]: F.textPdf([["Rechnung 4711", "Rechnungsbetrag 11,99 EUR"]]),
+  [F.uuid(52)]: F.textPdf([["Zahlbetrag 11,99 EUR"], ["Rechnungsnummer XX-0815", "Zahlbetrag 14,99 EUR"]]),
+};
 
 function amazonAnswer(req, res) {
   const url = new URL(req.url, "https://www.amazon.de");
@@ -44,7 +49,7 @@ function amazonAnswer(req, res) {
       state.captchaOnce = false;
       return html(F.captcha);
     }
-    return res.writeHead(200, { "content-type": "application/pdf" }).end(F.pdf(url.pathname));
+    return res.writeHead(200, { "content-type": "application/pdf" }).end(AMOUNTS[url.pathname.slice(20, 56)] ?? F.pdf(url.pathname));
   }
   return html("?", 404);
 }
@@ -140,6 +145,8 @@ test("sign-in and captcha stop the run until the user continues", async () => {
   assert.equal(await app.locator("#message").isVisible(), false);
   assert.deepEqual(await app.locator("#invoices select").evaluateAll((s) => s.map((x) => x.value)), Array(4).fill("privat"));
   assert.equal(context.pages().filter((p) => p.url().includes("amazon")).length, 0, "work tab is closed");
+  const amounts = await app.locator("#invoices td.num").allInnerTexts();
+  assert.deepEqual(amounts.map((t) => t.replace(/\s+/g, " ")), ["11,99 € Bestellung: 1.234,56 €", "14,99 € Bestellung: 1.234,56 €", "nicht erkannt Bestellung: 1.234,56 €", "nicht erkannt Bestellung: 20,00 €"]);
   await shot("2-auswahl");
 });
 
