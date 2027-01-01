@@ -18,6 +18,17 @@ export async function sha256Hex(bytes) {
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+/**
+ * Checksum of a PDF without the values that change each time the same document is generated
+ * (creation date, modification date, file id). For comparison only: the PDF itself is never altered.
+ */
+export async function contentKey(bytes) {
+  const raw = new TextDecoder("latin1").decode(bytes)
+    .replace(/\/(?:CreationDate|ModDate)\s*(?:\((?:\\[^]|[^\\)])*\)|<[0-9A-Fa-f\s]*>)/g, "")
+    .replace(/\/ID\s*\[\s*(?:<[0-9A-Fa-f\s]*>\s*){2}\]/g, "")
+    .replace(/<(xmp:(?:CreateDate|ModifyDate|MetadataDate)|xmpMM:(?:DocumentID|InstanceID))>[^<]*<\/\1>/g, "");
+  return sha256Hex(new TextEncoder().encode(raw));
+}
 const fromBase64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
 
 /**
@@ -29,7 +40,7 @@ const fromBase64 = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0
  * @param signal        AbortSignal of the cancel button
  */
 export async function collect({ from, to, tab, pause, waitForUser, onProgress = () => {}, signal }) {
-  const result = { invoices: [], withoutInvoice: [], errors: [], warnings: [], fatal: null };
+  const result = { invoices: [], withoutInvoice: [], errors: [], warnings: [], duplicates: 0, fatal: null };
   const orders = new Map();
 
   /** One request; repeats it after the user has dealt with a sign-in or security page */
@@ -85,7 +96,14 @@ export async function collect({ from, to, tab, pause, waitForUser, onProgress = 
     // the seller is nice to have: no error if the page does not show one
     const { data: seller = null } = await request(() => tab.call("readSeller", base.orderUrl));
     const known = new Set();
+    let count = 0;
     for (const doc of menu.data.documents) {
+      // the same document linked twice in one menu: no need to load it again
+      const idKey = doc.documentId && `id:${doc.documentId}`;
+      if (idKey && known.has(idKey)) {
+        result.duplicates++;
+        continue;
+      }
       const file = await request(() => tab.call("readDocument", doc.url));
       if (file.data == null) {
         result.errors.push({ ...base, label: doc.label, code: file.error ?? "network" });
@@ -93,10 +111,17 @@ export async function collect({ from, to, tab, pause, waitForUser, onProgress = 
       }
       const bytes = fromBase64(file.data);
       const sha256 = await sha256Hex(bytes);
-      // the same file linked twice in one menu
-      if (known.has(sha256)) continue;
-      known.add(sha256);
-      result.invoices.push({ ...base, seller, label: doc.label, creditNote: doc.creditNote, documentId: doc.documentId, sha256, bytes, fileName: `amazon_${order.orderId}_${known.size}.pdf` });
+      // the same document under another id, possibly generated anew for each download
+      const key = await contentKey(bytes);
+      const duplicate = known.has(key);
+      known.add(key);
+      if (idKey) known.add(idKey);
+      if (duplicate) {
+        result.duplicates++;
+        continue;
+      }
+      count++;
+      result.invoices.push({ ...base, seller, label: doc.label, creditNote: doc.creditNote, documentId: doc.documentId, sha256, bytes, fileName: `amazon_${order.orderId}_${count}.pdf` });
     }
   };
 

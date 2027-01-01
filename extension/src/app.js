@@ -178,7 +178,7 @@ function showReview() {
   if (c.fatal && !c.orderCount) return;
 
   $("summary").textContent = c.orderCount
-    ? `${c.orderCount} Bestellungen im Zeitraum, ${c.invoices.length} Rechnungen und Gutschriften, ${c.withoutInvoice.length} Bestellungen ohne Rechnung, ${c.errors.length} Fehler.`
+    ? `${c.orderCount} Bestellungen im Zeitraum, ${c.invoices.length} Rechnungen und Gutschriften, ${c.withoutInvoice.length} Bestellungen ohne Rechnung, ${c.errors.length} Fehler.${c.duplicates ? ` ${c.duplicates} doppelt verlinkte ${c.duplicates === 1 ? "Rechnung" : "Rechnungen"} zusammengefasst.` : ""}`
     : "Im gewählten Zeitraum gibt es keine Bestellungen.";
   rows = c.invoices.map((invoice) => {
     const checkbox = el("input", { type: "checkbox", checked: true, ariaLabel: `${invoice.label} zu ${invoice.orderId} auswählen`, onchange: updateSelection });

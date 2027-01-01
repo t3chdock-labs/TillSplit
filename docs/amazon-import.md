@@ -39,6 +39,9 @@ und lädt sie als PDF in TillSplit hoch. Chrome oder Edge ab Version 120.
 
 ## Dubletten
 
+Verlinkt Amazon dieselbe Rechnung in einer Bestellung mehrfach, zeigt die Erweiterung sie nur einmal und nennt die Anzahl
+der zusammengefassten Rechnungen. Verglichen werden die Dokument-Kennung und der PDF-Inhalt ohne Erstellungsdatum und Datei-ID.
+
 TillSplit merkt sich jeden Import in `beleg_importe`: Quelle, Bestellnummer und SHA-256 der PDF-Datei.
 
 | Fall | Ergebnis |

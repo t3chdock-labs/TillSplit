@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { JSDOM } from "jsdom";
-import { collect } from "../src/collector.js";
+import { collect, contentKey } from "../src/collector.js";
 import "../src/parser.js";
 import * as F from "./fixtures/pages.js";
 
@@ -91,4 +91,45 @@ test("periods across a year boundary read both years", async () => {
   const r = await run(tab, { from: "2025-12-01", to: "2026-10-31" });
   assert.equal(r.orderCount, 1);
   assert.ok(tab.requests.some((x) => x.includes("year-2025")));
+});
+
+/** Menu with the given [document number, query] links, each download answered by `file(n, k)` */
+function menuTab(links, file) {
+  const html = links.map(([n, query], i) => `<a href="/documents/download/${F.uuid(n)}/invoice.pdf?ref=${query}">Rechnung ${i + 1}</a>`).join("");
+  const page = F.ordersPage({ count: 1, cards: [{ id: F.ID(1), date: "3. November 2026", total: "1,00 €" }] });
+  let k = 0;
+  return fakeTab((name, url) => {
+    if (name === "readOrders") return { data: P.parseOrders(doc(page)) };
+    if (name === "readInvoiceMenu") return { data: P.parseInvoiceMenu(doc(html)) };
+    if (name === "readSeller") return { data: "Beispiel Versand" };
+    if (name === "readDocument") return { data: Buffer.from(file(links.find(([n]) => url.includes(F.uuid(n)))[0], ++k), "latin1").toString("base64") };
+  });
+}
+const generated = (number, k) => `%PDF-1.4\n<< /CreationDate (D:2026110312000${k}+01'00') /ModDate (D:2026110312000${k}) >>\nRechnung ${number}\ntrailer << /ID [<0${k}> <0${k}>] >>`;
+
+test("the same document behind two links is loaded and listed once", async () => {
+  const tab = menuTab([[1, "a"], [1, "b"]], generated);
+  const r = await run(tab);
+  assert.deepEqual([r.invoices.length, r.duplicates, r.errors.length], [1, 1, 0]);
+  assert.equal(tab.requests.filter((x) => x.startsWith("readDocument")).length, 1);
+});
+
+test("the same invoice under two ids, generated anew, is listed once and stays unaltered", async () => {
+  const r = await run(menuTab([[1, "a"], [2, "b"]], (_n, k) => generated("same", k)));
+  assert.deepEqual([r.invoices.length, r.duplicates], [1, 1]);
+  assert.equal(Buffer.from(r.invoices[0].bytes).toString("latin1"), generated("same", 1));
+});
+
+test("different invoices of one order are all kept", async () => {
+  const r = await run(menuTab([[1, "a"], [2, "b"]], generated));
+  assert.deepEqual([r.invoices.length, r.duplicates], [2, 0]);
+  assert.notEqual(await contentKey(r.invoices[0].bytes), await contentKey(r.invoices[1].bytes));
+});
+
+test("if the first link of a document fails, the second one is tried", async () => {
+  const tab = menuTab([[1, "a"], [1, "b"]], generated);
+  const call = tab.call;
+  tab.call = async (name, url) => (name === "readDocument" && url.endsWith("ref=a") ? { error: "network" } : call(name, url));
+  const r = await run(tab);
+  assert.deepEqual([r.invoices.length, r.errors.length], [1, 1]);
 });

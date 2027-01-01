@@ -28,7 +28,7 @@ export async function testConnection({ address, token, fetch = globalThis.fetch 
     const info = await response.json();
     if (!response.ok) return { ok: false, message: info.fehler ?? `Fehler ${response.status}` };
     if (!info.rechte?.includes("belege_importieren")) {
-      return { ok: false, message: "Dieser Zugang darf keine Belege importieren. Lege in TillSplit einen Zugang der Art „Nur Belege importieren“ an." };
+      return { ok: false, message: "Dieser Zugang darf keine Belege importieren. Lege in TillSplit einen Zugang der Art „Nur Belege importieren“ an. Fehlt diese Auswahl dort, ist deine TillSplit-Version noch zu alt. Der Probelauf geht auch ohne Verbindung." };
     }
     return { ok: true, message: `Verbunden mit TillSplit ${info.version}, Haushalt „${info.haushalt}“.` };
   } catch {
