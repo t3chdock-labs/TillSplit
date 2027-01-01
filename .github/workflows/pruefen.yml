@@ -26,6 +26,9 @@ jobs:
         working-directory: ${{ matrix.teil }}
       - run: npm run check
         working-directory: ${{ matrix.teil }}
+      # für die Tests mit echten PDF-Dateien
+      - if: matrix.teil == 'server'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       - run: npm test --if-present
         working-directory: ${{ matrix.teil }}
 

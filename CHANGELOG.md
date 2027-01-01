@@ -13,6 +13,9 @@ Docker images: `t3chdocklabs/tillsplit:<version>` and `ghcr.io/t3chdock-labs/til
   "Import receipts only", which cannot read anything.
 - **Private or business** per receipt, with a filter in the receipt list.
 
+### Fixed
+- Amazon invoices with an order summary in front: the other seller's item is no longer read along.
+
 ## [0.1.7] – 2026-12-04
 
 ### Added

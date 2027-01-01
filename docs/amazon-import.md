@@ -54,6 +54,14 @@ TillSplit merkt sich jeden Import in `beleg_importe`: Quelle, Bestellnummer und 
 | Bon in TillSplit gelöscht | übersprungen; bei Bedarf von Hand hochladen |
 | früher von Hand hochgeladen, Amazon liefert aber eine andere Datei | wird importiert; stimmen Händler, Datum und Summe überein, markiert TillSplit ihn als „Doppelt?“ und bucht ihn nicht |
 
+## Rechnungen mit vorangestellter Bestellübersicht
+
+Hat eine Bestellung mehrere Verkäufer, stellt Amazon manchen Rechnungen eine Übersichtsseite voran, die den Artikel des
+anderen Verkäufers wiederholt. TillSplit liest diese Seite nicht mit, sonst wäre der Artikel doppelt erfasst, und vermerkt
+das in der Notiz des Bons. Das gilt nur, wenn die Seite dieselbe Bestellnummer, aber einen anderen Verkäufer, einen eigenen
+Gesamtbetrag und eine eigene Seitenzählung hat und nirgends „Rechnung“ steht. Gibt es für den anderen Artikel keine
+eigene Rechnung, muss er von Hand ergänzt werden. Die PDF-Datei bleibt unverändert.
+
 ## Schnittstelle
 
 `POST /api/v1/belege`, `multipart/form-data`, Kopfzeile `Authorization: Bearer ts_…` (Art „import“), genau eine PDF-Datei bis 25 MB.

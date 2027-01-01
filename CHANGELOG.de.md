@@ -13,6 +13,9 @@ Docker-Images: `t3chdocklabs/tillsplit:<version>` und `ghcr.io/t3chdock-labs/til
   „Nur Belege importieren“, die nichts lesen können.
 - **Privat oder Gewerbe** je Bon, mit Filter in der Bon-Liste.
 
+### Behoben
+- Amazon-Rechnungen mit vorangestellter Bestellübersicht: Der Artikel des anderen Verkäufers wird nicht mehr mitgelesen.
+
 ## [0.1.7] – 2026-12-04
 
 ### Neu
